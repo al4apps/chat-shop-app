@@ -4,7 +4,7 @@
 > с тимлидом. Каждый этап = одна итерация: план этапа → апрув → реализация → отчёт → ревью.
 >
 > Текущий статус этапов — [`PROJECT.md`](PROJECT.md) §5. Контракт с бэкендом —
-> [`CLIENT_GUIDE.md`](CLIENT_GUIDE.md). Правила — [`CODING_RULES.md`](CODING_RULES.md).
+> [`CLIENT_GUIDE.md`](../../../back/ChatShop/CLIENT_GUIDE.md) (репозиторий бэкенда). Правила — [`CODING_RULES.md`](CODING_RULES.md).
 
 Принятые решения (согласованы 2026-07-19):
 - **Веб исключён**: модуль `webApp` и таргеты `js`/`wasmJs` удалены. Только Android + iOS.

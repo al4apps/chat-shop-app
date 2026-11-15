@@ -5,7 +5,7 @@
 >
 > - Правила кода и компонентов — [`CODING_RULES.md`](CODING_RULES.md)
 > - Архитектурный план и этапы — [`PLAN.md`](PLAN.md)
-> - Семантика backend-контракта — [`CLIENT_GUIDE.md`](CLIENT_GUIDE.md)
+> - Семантика backend-контракта — [`CLIENT_GUIDE.md`](../../../back/ChatShop/CLIENT_GUIDE.md) (репозиторий бэкенда)
 > - Техдолг — [`DEBT.md`](DEBT.md)
 > - Backlog известных задач — [`BACKLOG.md`](BACKLOG.md)
 
@@ -42,7 +42,7 @@ chat-commerce (диалог + лента событий + проекция за�
 **Рынок — Таджикистан**: телефон `+992` + 9 цифр (например `+992 988009090`), язык —
 русский, локализация только `ru`.
 
-Ключевая идея (подробно — [`CLIENT_GUIDE.md`](CLIENT_GUIDE.md) §1, §5, §6):
+Ключевая идея (подробно — [`CLIENT_GUIDE.md`](../../../back/ChatShop/CLIENT_GUIDE.md) §1, §5, §6):
 
 - Диалог = лента сообщений (`seq`, монотонный курсор) — единственный источник истины.
 - Отдельной REST-сущности заказа нет: заказ живёт как `SYSTEM`-сообщения в ленте +
@@ -243,6 +243,7 @@ iOS bundle id `com.al4apps.chatshop.ChatShop`.
 - [`PLAN.md`](PLAN.md) — архитектурный план, этапы, схема БД, дерево компонентов.
 - [`CODING_RULES.md`](CODING_RULES.md) — обязательные правила кода.
 - [`AGENT_ROLE.md`](AGENT_ROLE.md) — роль, экспертиза и процесс работы.
-- [`CLIENT_GUIDE.md`](CLIENT_GUIDE.md) — семантика API (дополнение к OpenAPI).
-- [`openapi.yaml`](openapi.yaml) — OpenAPI-контракт ChatShop API.
+- [`CLIENT_GUIDE.md`](../../../back/ChatShop/CLIENT_GUIDE.md) — семантика API (дополнение к OpenAPI). В репозитории бэкенда.
+- [`openapi.yaml`](../../../back/ChatShop/src/main/resources/openapi/documentation.yaml) — OpenAPI-контракт ChatShop API. В репозитории бэкенда.
+- [`API_CHANGELOG.md`](../../../back/ChatShop/API_CHANGELOG.md) — изменения контракта (что поменялось и что делать клиенту). В репозитории бэкенда.
 - [`DEBT.md`](DEBT.md) — реестр технического долга.

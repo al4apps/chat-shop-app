@@ -6,7 +6,9 @@ Kotlin Multiplatform (Android + iOS) клиент для chat-commerce: пере
 - Инструкции для агентов: [AGENTS.md](AGENTS.md)
 - Документация проекта: [docs/README.md](docs/README.md)
 - Спеки (OpenSpec): [openspec/specs](openspec/specs)
-- Контракт API: [docs/openapi.yaml](docs/openapi.yaml), семантика — [docs/CLIENT_GUIDE.md](docs/CLIENT_GUIDE.md)
+- Контракт API (лежит в репозитории бэкенда): [openapi.yaml](../../back/ChatShop/src/main/resources/openapi/documentation.yaml),
+  семантика — [CLIENT_GUIDE.md](../../back/ChatShop/CLIENT_GUIDE.md),
+  изменения — [API_CHANGELOG.md](../../back/ChatShop/API_CHANGELOG.md)
 
 ```bash
 ./gradlew :androidApp:assembleDebug

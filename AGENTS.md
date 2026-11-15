@@ -12,8 +12,12 @@ ChatShop — клиент chat-commerce: переписка с оператор�
 - `docs/PLAN.md` — архитектура, этапы, схема БД, дерево компонентов.
 - `docs/CODING_RULES.md` — обязательные правила кода.
 - `docs/AGENT_ROLE.md` — роль и процесс работы.
-- `docs/CLIENT_GUIDE.md` — семантика API (на § ссылаются комментарии в коде).
-- `docs/openapi.yaml` — OpenAPI-контракт (это не конфиг приложения).
+- `CLIENT_GUIDE.md` — семантика API (на § ссылаются комментарии в коде). **Лежит в репозитории
+  бэкенда**: `../../back/ChatShop/CLIENT_GUIDE.md`. В этом репозитории его нет — читай по этому пути.
+- `openapi.yaml` — OpenAPI-контракт (не конфиг приложения), тоже в бэкенде:
+  `../../back/ChatShop/src/main/resources/openapi/documentation.yaml`.
+- `API_CHANGELOG.md` — изменения контракта; читать перед правкой DTO и сетевого слоя:
+  `../../back/ChatShop/API_CHANGELOG.md`.
 - `docs/DEBT.md` — осознанные компромиссы; читать перед релизом.
 - `docs/BACKLOG.md` — известные дефекты, исследования и будущие задачи.
 

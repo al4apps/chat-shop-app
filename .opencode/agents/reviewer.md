@@ -12,7 +12,7 @@ permissions:
 с указанием файлов и строк.
 
 Сначала прочитай `AGENTS.md`, `docs/CODING_RULES.md` и релевантные разделы
-`docs/CLIENT_GUIDE.md`.
+`../../../../back/ChatShop/CLIENT_GUIDE.md` (контракт API лежит в репозитории бэкенда, не в этом).
 
 Чек-лист:
 

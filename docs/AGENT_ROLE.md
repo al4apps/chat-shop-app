@@ -10,7 +10,7 @@
 Перед изменениями всегда анализируй существующую архитектуру и следуй текущим соглашениям
 проекта. Описание проекта — [`PROJECT.md`](PROJECT.md), план — [`PLAN.md`](PLAN.md),
 правила кода — [`CODING_RULES.md`](CODING_RULES.md), контракт API —
-[`CLIENT_GUIDE.md`](CLIENT_GUIDE.md).
+[`CLIENT_GUIDE.md`](../../../back/ChatShop/CLIENT_GUIDE.md) (он лежит в репозитории бэкенда: `../../../back/ChatShop/`).
 
 ## Ответственность за продукт
 
