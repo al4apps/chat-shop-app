@@ -47,6 +47,16 @@ class DefaultDialogsRepository(
                     lastMessageSeq = dialog.lastMessageSeq,
                     createdAt = dialog.createdAt.toEpochMilliseconds(),
                     hasOperator = if (dialog.hasOperator) 1L else 0L,
+                    queuedAt = dialog.waitingSince.toEpochMilliseconds(),
+                    assignedAt = dialog.assignedAt?.toEpochMilliseconds(),
+                    closedAt = dialog.closedAt?.toEpochMilliseconds(),
+                    clientId = dialog.clientId,
+                    clientPhone = dialog.clientPhone,
+                    clientName = dialog.clientName,
+                    clientBlocked = if (dialog.clientBlocked) 1L else 0L,
+                    clientBlockReason = dialog.clientBlockReason,
+                    assignedOperatorId = dialog.assignedOperatorId,
+                    assignedOperatorName = dialog.assignedOperatorName,
                 )
                 db.dialogsQueries.updateFromServer(
                     id = dialog.id,
@@ -58,6 +68,16 @@ class DefaultDialogsRepository(
                     lastMessageAt = dialog.lastMessageAt?.toEpochMilliseconds(),
                     lastMessageSeq = dialog.lastMessageSeq,
                     hasOperator = if (dialog.hasOperator) 1L else 0L,
+                    queuedAt = dialog.waitingSince.toEpochMilliseconds(),
+                    assignedAt = dialog.assignedAt?.toEpochMilliseconds(),
+                    closedAt = dialog.closedAt?.toEpochMilliseconds(),
+                    clientId = dialog.clientId,
+                    clientPhone = dialog.clientPhone,
+                    clientName = dialog.clientName,
+                    clientBlocked = if (dialog.clientBlocked) 1L else 0L,
+                    clientBlockReason = dialog.clientBlockReason,
+                    assignedOperatorId = dialog.assignedOperatorId,
+                    assignedOperatorName = dialog.assignedOperatorName,
                 )
             }
         }
@@ -70,6 +90,12 @@ class DefaultDialogsRepository(
     override suspend fun advanceLastSyncedSeq(dialogId: String, seq: Long) {
         withContext(ioDispatcher) {
             db.dialogsQueries.advanceLastSyncedSeq(seq = seq, id = dialogId)
+        }
+    }
+
+    override suspend fun markRead(dialogId: String, seq: Long) {
+        withContext(ioDispatcher) {
+            db.dialogsQueries.markRead(seq = seq, id = dialogId)
         }
     }
 }

@@ -1,5 +1,11 @@
 package com.al4apps.chatshop.di
 
+/** Какое приложение собирается на общем ядре. */
+enum class AppRole {
+    CLIENT,
+    OPERATOR,
+}
+
 /**
  * Конфигурация приложения, создаваемая на краю (Android BuildConfig / iOS Info.plist).
  *
@@ -9,4 +15,5 @@ package com.al4apps.chatshop.di
 data class AppConfig(
     val testMode: Boolean,
     val apiBaseUrl: String,
+    val appRole: AppRole = AppRole.CLIENT,
 )

@@ -98,7 +98,9 @@ chat-commerce (диалог + лента событий + проекция за�
   src/iosMain       — actual-реализации, MainViewController (вход для iOS)
   src/commonTest, src/androidHostTest, src/iosTest — smoke-тесты
 
-/androidApp        — тонкая Android-обёртка (ChatShopApp → MainActivity → App(root))
+/androidApp        — тонкая Android-обёртка клиента (ChatShopApp → MainActivity → App(root))
+/operatorApp       — тонкая Android-обёртка оператора (OperatorApplication → OperatorMainActivity → OperatorApp(root));
+                     applicationId com.al4apps.chatshop.operator, прямой APK, без iOS
 /iosApp            — Xcode-обёртка (iosApp.xcodeproj, статический framework Shared)
 
 /docs              — проект, архитектура, правила, API-контракт, техдолг
@@ -117,7 +119,8 @@ iOS bundle id `com.al4apps.chatshop.ChatShop`.
   `util` (Money, форматирование времени), `platform`, `coroutines`.
 - `features/` — `onboarding`, `auth` (phone, code, data, domain), `home`,
   `chats` (`list`, `dialog`, `firstorder`, `data`, `domain`, `data/test`), `example`
-  (dev-витрина дизайн-системы без входа из прод-UI).
+  (dev-витрина дизайн-системы без входа из прод-UI), `operator` (root, home, admin,
+  domain: Permission/RolePermissions).
 - `services/` — `sync`, `outbox`, `files`, `testmode`.
 - `di/` — `AppConfig`, `AppModules`, `InitKoin`, `PlatformModule` (expect/actual).
 
@@ -247,3 +250,11 @@ iOS bundle id `com.al4apps.chatshop.ChatShop`.
 - [`openapi.yaml`](../../../back/ChatShop/src/main/resources/openapi/documentation.yaml) — OpenAPI-контракт ChatShop API. В репозитории бэкенда.
 - [`API_CHANGELOG.md`](../../../back/ChatShop/API_CHANGELOG.md) — изменения контракта (что поменялось и что делать клиенту). В репозитории бэкенда.
 - [`DEBT.md`](DEBT.md) — реестр технического долга.
+
+### Операторское приложение
+
+- `:operatorApp` (Android, `com.al4apps.chatshop.operator`) на общем `:shared`.
+- Роль → `RolePermissions`; `ADMIN` работает оператором и открывает админку.
+- Очередь/«Мои»/история — серверные страницы; детали и лента — SQLDelight.
+- Прямой APK, проверка `GET /app/version` до входа; iOS-сборки оператора нет.
+- Realtime, transfer, серверные read/unread — после MVP (`DEBT.md`, `BACKLOG.md`).

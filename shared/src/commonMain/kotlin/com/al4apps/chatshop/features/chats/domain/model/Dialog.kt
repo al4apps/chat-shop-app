@@ -16,4 +16,25 @@ data class Dialog(
     val lastMessageSeq: Long?,
     val createdAt: Instant,
     val hasOperator: Boolean,
-)
+    /** Когда диалог попал в очередь; обновляется при release. */
+    val queuedAt: Instant? = null,
+    val assignedAt: Instant? = null,
+    val closedAt: Instant? = null,
+    val clientId: String? = null,
+    val clientPhone: String? = null,
+    val clientName: String? = null,
+    val clientBlocked: Boolean = false,
+    val clientBlockReason: String? = null,
+    val assignedOperatorId: String? = null,
+    val assignedOperatorName: String? = null,
+    /** Локальный курсор прочтения (только у операторского приложения). */
+    val lastReadSeq: Long = 0,
+) {
+    /** Время ожидания в очереди: серверный `queuedAt`, иначе `createdAt`. */
+    val waitingSince: Instant get() = queuedAt ?: createdAt
+
+    /** Имя клиента для UI: имя, телефон или нейтральная подпись. */
+    val clientLabel: String?
+        get() = clientName?.takeIf { it.isNotBlank() }
+            ?: clientPhone?.takeIf { it.isNotBlank() }
+}

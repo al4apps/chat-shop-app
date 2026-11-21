@@ -29,7 +29,17 @@ import com.al4apps.chatshop.features.chats.domain.ChatsInteractor
 import com.al4apps.chatshop.features.chats.domain.DialogsRepository
 import com.al4apps.chatshop.features.chats.domain.FilesRepository
 import com.al4apps.chatshop.features.chats.domain.MessagesInteractor
+import com.al4apps.chatshop.features.chats.domain.model.SenderRole
 import com.al4apps.chatshop.features.chats.domain.MessagesRepository
+import com.al4apps.chatshop.features.operator.data.AdminApi
+import com.al4apps.chatshop.features.operator.data.AppVersionApi
+import com.al4apps.chatshop.features.operator.data.DefaultAdminApi
+import com.al4apps.chatshop.features.operator.data.DefaultAppVersionApi
+import com.al4apps.chatshop.features.operator.data.DefaultOperatorApi
+import com.al4apps.chatshop.features.operator.data.OperatorApi
+import com.al4apps.chatshop.features.operator.data.OperatorDialogsStores
+import com.al4apps.chatshop.features.operator.data.OperatorSessionCleaner
+import com.al4apps.chatshop.services.sync.OperatorSyncService
 import com.al4apps.chatshop.services.files.FileDownloadService
 import com.al4apps.chatshop.services.outbox.FileStoreOutboxAdapter
 import com.al4apps.chatshop.services.outbox.OutboxFileStore
@@ -55,17 +65,51 @@ import org.koin.dsl.module
  * Общая логика и платформенные модули не меняются.
  */
 fun appModules(appConfig: AppConfig): List<Module> = buildList {
-    addAll(commonModules(apiBaseUrl = appConfig.apiBaseUrl))
+    addAll(commonModules(apiBaseUrl = appConfig.apiBaseUrl, appRole = appConfig.appRole))
     add(if (appConfig.testMode) testDataModule else productionDataModule)
 }
 
-private fun commonModules(apiBaseUrl: String): List<Module> = listOf(
+/**
+ * Граф операторского приложения. Переиспользует общее ядро и продовые API;
+ * тестовый режим оператору не нужен по продуктовому решению.
+ *
+ * Операторские и админские модули добавляются здесь по мере реализации.
+ */
+fun operatorModules(appConfig: AppConfig): List<Module> = buildList {
+    addAll(commonModules(apiBaseUrl = appConfig.apiBaseUrl, appRole = AppRole.OPERATOR))
+    add(productionDataModule)
+    add(
+        module {
+            single { OperatorSessionCleaner(db = get()) }
+            single {
+                OperatorDialogsStores(
+                    api = get(),
+                    scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                )
+            }
+            single(createdAtStart = true) {
+                OperatorSyncService(
+                    stores = get(),
+                    syncApi = get(),
+                    messagesRepository = get(),
+                    dialogsRepository = get(),
+                    sessionManager = get(),
+                    scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                )
+            }
+        },
+    )
+}
+
+private fun commonModules(apiBaseUrl: String, appRole: AppRole): List<Module> = listOf(
     platformModule,
     coreModule(apiBaseUrl),
     networkModule,
     dbModule,
     authModule,
-    chatsModule,
+    chatsModule(
+        localSenderRole = if (appRole == AppRole.OPERATOR) SenderRole.OPERATOR else SenderRole.CLIENT,
+    ),
     syncModule,
     outboxModule,
     filesModule,
@@ -115,7 +159,7 @@ private val authModule = module {
     }
 }
 
-private val chatsModule = module {
+private fun chatsModule(localSenderRole: SenderRole): Module = module {
     single<DialogsRepository> { DefaultDialogsRepository(db = get()) }
     single<MessagesRepository> { DefaultMessagesRepository(db = get()) }
     single<FilesRepository> { DefaultFilesRepository(db = get()) }
@@ -129,6 +173,7 @@ private val chatsModule = module {
         DefaultMessagesInteractor(
             messagesRepository = get(),
             fileStore = get(),
+            localSenderRole = localSenderRole,
         )
     }
 }
@@ -181,6 +226,9 @@ private val productionDataModule = module {
     single<AuthApi> { DefaultAuthApi(client = get()) }
     single<ChatsApi> { DefaultChatsApi(client = get()) }
     single<SyncApi> { DefaultSyncApi(client = get()) }
+    single<OperatorApi> { DefaultOperatorApi(client = get()) }
+    single<AdminApi> { DefaultAdminApi(client = get()) }
+    single<AppVersionApi> { DefaultAppVersionApi(client = get()) }
 }
 
 /** Тест: мок-API без сети, токены в памяти, чистая БД с мок-данными и авто-ответы. */

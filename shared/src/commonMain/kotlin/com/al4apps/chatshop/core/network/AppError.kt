@@ -8,6 +8,10 @@ sealed interface AppError {
         val status: Int,
         val title: String,
         val detail: String?,
+        /** Стабильный машинный код (CLIENT_GUIDE §12). */
+        val code: String? = null,
+        /** Действие, на которое не хватило прав (только у 403). */
+        val action: String? = null,
     ) : AppError
 
     /** Сетевая ошибка: нет соединения, таймаут, DNS. */

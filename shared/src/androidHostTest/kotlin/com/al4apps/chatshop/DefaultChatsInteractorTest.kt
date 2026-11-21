@@ -118,5 +118,7 @@ class DefaultChatsInteractorTest {
         override suspend fun lastSyncedSeq(dialogId: String): Long = 0
 
         override suspend fun advanceLastSyncedSeq(dialogId: String, seq: Long) = Unit
+
+        override suspend fun markRead(dialogId: String, seq: Long) = Unit
     }
 }

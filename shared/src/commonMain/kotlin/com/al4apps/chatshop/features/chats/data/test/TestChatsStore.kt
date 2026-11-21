@@ -63,6 +63,21 @@ class TestChatsStore {
             MessagesPageDto(items = page, nextAfterSeq = page.lastOrNull()?.seq)
         }
 
+    suspend fun messagesBefore(dialogId: String, beforeSeq: Long, limit: Int): MessagesPageDto =
+        mutex.withLock {
+            ensureSeeded()
+            val page = messages[dialogId].orEmpty()
+                .filter { it.seq < beforeSeq }
+                .sortedByDescending { it.seq }
+                .take(limit)
+                .sortedBy { it.seq }
+            MessagesPageDto(
+                items = page,
+                prevBeforeSeq = page.firstOrNull()?.seq,
+                hasMore = page.size == limit,
+            )
+        }
+
     suspend fun createDialog(): DialogDto = mutex.withLock {
         ensureSeeded()
         val now = nowIso()

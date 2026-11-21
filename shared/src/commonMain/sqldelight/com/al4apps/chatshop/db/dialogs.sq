@@ -12,12 +12,41 @@ CREATE TABLE dialogs (
     lastMessageSeq INTEGER,
     createdAt INTEGER NOT NULL,
     hasOperator INTEGER NOT NULL DEFAULT 0,
-    lastSyncedSeq INTEGER NOT NULL DEFAULT 0
+    lastSyncedSeq INTEGER NOT NULL DEFAULT 0,
+    queuedAt INTEGER,
+    assignedAt INTEGER,
+    closedAt INTEGER,
+    clientId TEXT,
+    clientPhone TEXT,
+    clientName TEXT,
+    clientBlocked INTEGER NOT NULL DEFAULT 0,
+    clientBlockReason TEXT,
+    assignedOperatorId TEXT,
+    assignedOperatorName TEXT,
+    lastReadSeq INTEGER NOT NULL DEFAULT 0
 );
 
 selectAll:
 SELECT * FROM dialogs
 ORDER BY COALESCE(lastMessageAt, createdAt) DESC;
+
+-- Операторская очередь: FIFO по серверному queuedAt.
+selectQueue:
+SELECT * FROM dialogs
+WHERE status = 'NEW'
+ORDER BY COALESCE(queuedAt, createdAt) ASC, id ASC;
+
+-- Активные диалоги оператора.
+selectAssignedActive:
+SELECT * FROM dialogs
+WHERE status != 'CLOSED'
+ORDER BY COALESCE(lastMessageAt, createdAt) DESC;
+
+-- Закрытые диалоги оператора (история).
+selectAssignedHistory:
+SELECT * FROM dialogs
+WHERE status = 'CLOSED'
+ORDER BY COALESCE(closedAt, lastMessageAt, createdAt) DESC;
 
 selectById:
 SELECT * FROM dialogs WHERE id = :id;
@@ -27,12 +56,16 @@ SELECT COUNT(*) FROM dialogs;
 
 -- Снапшот с сервера = insertOrIgnore + updateFromServer в одной транзакции
 -- (upsert-синтаксис недоступен: системный SQLite Android API 24 старше 3.24).
--- Локальный курсор lastSyncedSeq не затирается.
+-- Локальный курсор lastSyncedSeq и lastReadSeq не затираются.
 insertOrIgnore:
 INSERT OR IGNORE INTO dialogs(id, status, orderStatus, orderAmount, orderDescription,
-    orderNo, lastMessageAt, lastMessageSeq, createdAt, hasOperator)
+    orderNo, lastMessageAt, lastMessageSeq, createdAt, hasOperator,
+    queuedAt, assignedAt, closedAt, clientId, clientPhone, clientName,
+    clientBlocked, clientBlockReason, assignedOperatorId, assignedOperatorName)
 VALUES (:id, :status, :orderStatus, :orderAmount, :orderDescription, :orderNo,
-    :lastMessageAt, :lastMessageSeq, :createdAt, :hasOperator);
+    :lastMessageAt, :lastMessageSeq, :createdAt, :hasOperator,
+    :queuedAt, :assignedAt, :closedAt, :clientId, :clientPhone, :clientName,
+    :clientBlocked, :clientBlockReason, :assignedOperatorId, :assignedOperatorName);
 
 updateFromServer:
 UPDATE dialogs SET
@@ -43,7 +76,17 @@ UPDATE dialogs SET
     orderNo = :orderNo,
     lastMessageAt = :lastMessageAt,
     lastMessageSeq = :lastMessageSeq,
-    hasOperator = :hasOperator
+    hasOperator = :hasOperator,
+    queuedAt = :queuedAt,
+    assignedAt = :assignedAt,
+    closedAt = :closedAt,
+    clientId = :clientId,
+    clientPhone = :clientPhone,
+    clientName = :clientName,
+    clientBlocked = :clientBlocked,
+    clientBlockReason = :clientBlockReason,
+    assignedOperatorId = :assignedOperatorId,
+    assignedOperatorName = :assignedOperatorName
 WHERE id = :id;
 
 selectLastSyncedSeq:
@@ -53,6 +96,16 @@ SELECT lastSyncedSeq FROM dialogs WHERE id = :id;
 advanceLastSyncedSeq:
 UPDATE dialogs SET lastSyncedSeq = :seq WHERE id = :id AND lastSyncedSeq < :seq;
 
--- Полная очистка таблицы (вход в тестовый режим).
+-- Локальный курсор прочтения для бейджей непрочитанного.
+markRead:
+UPDATE dialogs SET lastReadSeq = :seq WHERE id = :id AND lastReadSeq < :seq;
+
+selectLastReadSeq:
+SELECT lastReadSeq FROM dialogs WHERE id = :id;
+
+deleteById:
+DELETE FROM dialogs WHERE id = :id;
+
+-- Полная очистка таблицы (вход в тестовый режим / выход оператора).
 deleteAll:
 DELETE FROM dialogs;

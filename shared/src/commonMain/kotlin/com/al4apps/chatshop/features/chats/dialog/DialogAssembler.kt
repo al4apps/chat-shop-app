@@ -33,6 +33,7 @@ import kotlinx.serialization.json.jsonPrimitive
 /** Собирает uiState диалога из vmState, проекции диалога и ленты БД. */
 class DialogAssembler(
     private val json: Json = Json { ignoreUnknownKeys = true },
+    private val myRole: SenderRole = SenderRole.CLIENT,
 ) {
 
     fun assemble(
@@ -113,7 +114,7 @@ class DialogAssembler(
         return MessageItemUiState(
             localId = localId,
             text = text.orEmpty(),
-            isMine = senderRole == SenderRole.CLIENT,
+            isMine = senderRole == myRole,
             isSystem = type == MessageType.SYSTEM,
             eventType = eventType,
             orderEvent = parseOrderEvent(),

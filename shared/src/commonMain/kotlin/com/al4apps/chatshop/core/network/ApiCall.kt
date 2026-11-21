@@ -38,5 +38,7 @@ suspend fun HttpResponse.toApiError(): AppError {
         status = status.value,
         title = problem?.title ?: status.description,
         detail = problem?.detail,
+        code = problem?.code,
+        action = problem?.action,
     )
 }

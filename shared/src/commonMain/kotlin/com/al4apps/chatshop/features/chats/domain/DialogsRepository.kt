@@ -37,4 +37,7 @@ interface DialogsRepository {
 
     /** Продвигает курсор поллинга вперёд; движение назад игнорируется. */
     suspend fun advanceLastSyncedSeq(dialogId: String, seq: Long)
+
+    /** Обновляет локальный курсор прочтения (для бейджей непрочитанного). */
+    suspend fun markRead(dialogId: String, seq: Long)
 }

@@ -29,4 +29,24 @@ class DefaultSyncApi(
             parameter("limit", limit)
         }
     }
+
+    override suspend fun getMessagesTail(
+        dialogId: String,
+        tail: Int,
+    ): AppResult<MessagesPageDto> = apiCall {
+        client.get("dialogs/$dialogId/messages") {
+            parameter("tail", tail)
+        }
+    }
+
+    override suspend fun getMessagesBefore(
+        dialogId: String,
+        beforeSeq: Long,
+        limit: Int,
+    ): AppResult<MessagesPageDto> = apiCall {
+        client.get("dialogs/$dialogId/messages") {
+            parameter("beforeSeq", beforeSeq)
+            parameter("limit", limit)
+        }
+    }
 }

@@ -12,6 +12,8 @@ data class Message(
     /** Идемпотентный ключ исходящего (CLIENT_GUIDE §10); null у входящих/SYSTEM. */
     val clientMessageId: String?,
     val senderRole: SenderRole,
+    /** Имя автора из профиля; null — не задано или SYSTEM. */
+    val senderName: String? = null,
     val type: MessageType,
     val text: String?,
     /** Тип SYSTEM-события; логика UI строится на нём, не на тексте (CLIENT_GUIDE §6). */

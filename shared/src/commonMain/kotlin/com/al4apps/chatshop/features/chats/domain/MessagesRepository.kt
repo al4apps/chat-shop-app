@@ -1,6 +1,7 @@
 package com.al4apps.chatshop.features.chats.domain
 
 import com.al4apps.chatshop.features.chats.domain.model.Message
+import com.al4apps.chatshop.features.chats.domain.model.SenderRole
 import kotlinx.coroutines.flow.Flow
 
 /** Лента сообщений. Единственный источник истины для UI — локальная БД. */
@@ -24,7 +25,12 @@ interface MessagesRepository {
      * Кладёт исходящий TEXT в очередь отправки (`sendState=PENDING`).
      * UI мгновенно видит сообщение из БД; доставку выполняет OutboxService.
      */
-    suspend fun enqueueText(dialogId: String, clientMessageId: String, text: String)
+    suspend fun enqueueText(
+        dialogId: String,
+        clientMessageId: String,
+        text: String,
+        senderRole: SenderRole = SenderRole.CLIENT,
+    )
 
     /**
      * Кладёт исходящее IMAGE в очередь отправки. Байты уже сохранены в FileStore под
@@ -37,6 +43,7 @@ interface MessagesRepository {
         mime: String,
         size: Long,
         localPath: String,
+        senderRole: SenderRole = SenderRole.CLIENT,
     )
 
     /**
@@ -51,6 +58,7 @@ interface MessagesRepository {
         size: Long,
         durationSec: Int,
         localPath: String,
+        senderRole: SenderRole = SenderRole.CLIENT,
     )
 
     /**
@@ -75,4 +83,11 @@ interface MessagesRepository {
 
     /** Возвращает застрявшие SENDING в очередь (вызов на старте процесса). */
     suspend fun resetStuckSending()
+
+    /**
+     * Самый ранний загруженный `seq` диалога.
+     *
+     * @return null, если серверных сообщений ещё нет; используется для `beforeSeq`.
+     */
+    suspend fun minSeqInDialog(dialogId: String): Long?
 }

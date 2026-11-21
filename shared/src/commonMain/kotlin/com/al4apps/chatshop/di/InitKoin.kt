@@ -13,6 +13,11 @@ fun initKoin(
 ) {
     startKoin {
         platformConfig?.invoke(this)
-        modules(appModules(appConfig))
+        modules(
+            when (appConfig.appRole) {
+                AppRole.CLIENT -> appModules(appConfig)
+                AppRole.OPERATOR -> operatorModules(appConfig)
+            },
+        )
     }
 }

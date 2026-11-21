@@ -143,7 +143,7 @@ fun DialogScreen(
 }
 
 @Composable
-private fun OrderSummaryStrip(
+internal fun OrderSummaryStrip(
     summary: OrderSummaryUiState,
     modifier: Modifier = Modifier,
 ) {
@@ -338,7 +338,7 @@ private fun VoiceContent(
 }
 
 @Composable
-private fun MessageRow(
+internal fun MessageRow(
     item: MessageItemUiState,
     isConfirmingReceipt: Boolean,
     onConfirmReceipt: () -> Unit,

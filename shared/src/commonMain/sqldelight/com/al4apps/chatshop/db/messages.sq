@@ -7,6 +7,7 @@ CREATE TABLE messages (
     dialogId TEXT NOT NULL,
     clientMessageId TEXT UNIQUE,
     senderRole TEXT NOT NULL,
+    senderName TEXT,
     type TEXT NOT NULL,
     text TEXT,
     eventType TEXT,
@@ -32,13 +33,14 @@ SELECT localId FROM messages WHERE clientMessageId = :clientMessageId;
 -- Серверное сообщение: insertOrIgnore + updateBySeq в транзакции
 -- (payload/файл/текст могут обновляться при повторном получении).
 insertIgnoreBySeq:
-INSERT OR IGNORE INTO messages(seq, dialogId, clientMessageId, senderRole, type, text,
+INSERT OR IGNORE INTO messages(seq, dialogId, clientMessageId, senderRole, senderName, type, text,
     eventType, payload, createdAt, sendState, fileId)
-VALUES (:seq, :dialogId, :clientMessageId, :senderRole, :type, :text,
+VALUES (:seq, :dialogId, :clientMessageId, :senderRole, :senderName, :type, :text,
     :eventType, :payload, :createdAt, 'SYNCED', :fileId);
 
 updateBySeq:
 UPDATE messages SET
+    senderName = :senderName,
     text = :text,
     eventType = :eventType,
     payload = :payload,
@@ -51,6 +53,7 @@ updateFromServerByClientMessageId:
 UPDATE messages SET
     seq = :seq,
     senderRole = :senderRole,
+    senderName = :senderName,
     type = :type,
     text = :text,
     eventType = :eventType,
@@ -63,6 +66,9 @@ WHERE clientMessageId = :clientMessageId;
 maxSeqInDialog:
 SELECT MAX(seq) FROM messages WHERE dialogId = :dialogId;
 
+minSeqInDialog:
+SELECT MIN(seq) AS minSeq FROM messages WHERE dialogId = :dialogId;
+
 selectLocalIdBySeq:
 SELECT localId FROM messages WHERE seq = :seq;
 
@@ -71,6 +77,7 @@ confirmSentByLocalId:
 UPDATE messages SET
     seq = :seq,
     senderRole = :senderRole,
+    senderName = :senderName,
     type = :type,
     text = :text,
     eventType = :eventType,
@@ -87,21 +94,21 @@ DELETE FROM messages WHERE localId = :localId;
 insertOutgoingText:
 INSERT INTO messages(seq, dialogId, clientMessageId, senderRole, type, text,
     eventType, payload, createdAt, sendState, fileId)
-VALUES (NULL, :dialogId, :clientMessageId, 'CLIENT', 'TEXT', :text,
+VALUES (NULL, :dialogId, :clientMessageId, :senderRole, 'TEXT', :text,
     NULL, NULL, :createdAt, 'PENDING', NULL);
 
 -- Исходящее IMAGE-сообщение (байты уже сохранены локально, fileId — локальный).
 insertOutgoingImage:
 INSERT INTO messages(seq, dialogId, clientMessageId, senderRole, type, text,
     eventType, payload, createdAt, sendState, fileId)
-VALUES (NULL, :dialogId, :clientMessageId, 'CLIENT', 'IMAGE', NULL,
+VALUES (NULL, :dialogId, :clientMessageId, :senderRole, 'IMAGE', NULL,
     NULL, NULL, :createdAt, 'PENDING', :fileId);
 
 -- Исходящее VOICE-сообщение (байты уже сохранены локально, fileId — локальный).
 insertOutgoingVoice:
 INSERT INTO messages(seq, dialogId, clientMessageId, senderRole, type, text,
     eventType, payload, createdAt, sendState, fileId)
-VALUES (NULL, :dialogId, :clientMessageId, 'CLIENT', 'VOICE', NULL,
+VALUES (NULL, :dialogId, :clientMessageId, :senderRole, 'VOICE', NULL,
     NULL, NULL, :createdAt, 'PENDING', :fileId);
 
 -- Очередь отправки в порядке создания (стабильный порядок в рамках диалога).

@@ -8,5 +8,7 @@ data class ProblemJson(
     val type: String? = null,
     val title: String? = null,
     val status: Int? = null,
+    val code: String? = null,
+    val action: String? = null,
     val detail: String? = null,
 )

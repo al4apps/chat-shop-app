@@ -8,6 +8,7 @@ import com.al4apps.chatshop.features.chats.domain.MessagesRepository
 import com.al4apps.chatshop.features.chats.domain.model.AttachedFile
 import com.al4apps.chatshop.features.chats.domain.model.Message
 import com.al4apps.chatshop.features.chats.domain.model.SendState
+import com.al4apps.chatshop.features.chats.domain.model.SenderRole
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.CoroutineDispatcher
@@ -62,12 +63,14 @@ class DefaultMessagesRepository(
         dialogId: String,
         clientMessageId: String,
         text: String,
+        senderRole: SenderRole,
     ) {
         withContext(ioDispatcher) {
             db.messagesQueries.insertOutgoingText(
                 dialogId = dialogId,
                 clientMessageId = clientMessageId,
                 text = text,
+                senderRole = senderRole.wire,
                 createdAt = Clock.System.now().toEpochMilliseconds(),
             )
         }
@@ -89,6 +92,7 @@ class DefaultMessagesRepository(
                     db.messagesQueries.confirmSentByLocalId(
                         seq = seq,
                         senderRole = serverMessage.senderRole.wire,
+                        senderName = serverMessage.senderName,
                         type = serverMessage.type.wire,
                         text = serverMessage.text,
                         eventType = serverMessage.eventType,
@@ -109,6 +113,7 @@ class DefaultMessagesRepository(
         mime: String,
         size: Long,
         localPath: String,
+        senderRole: SenderRole,
     ) {
         withContext(ioDispatcher) {
             val now = Clock.System.now().toEpochMilliseconds()
@@ -125,6 +130,7 @@ class DefaultMessagesRepository(
                     dialogId = dialogId,
                     clientMessageId = clientMessageId,
                     createdAt = now,
+                    senderRole = senderRole.wire,
                     fileId = fileId,
                 )
             }
@@ -139,6 +145,7 @@ class DefaultMessagesRepository(
         size: Long,
         durationSec: Int,
         localPath: String,
+        senderRole: SenderRole,
     ) {
         withContext(ioDispatcher) {
             val now = Clock.System.now().toEpochMilliseconds()
@@ -155,6 +162,7 @@ class DefaultMessagesRepository(
                     dialogId = dialogId,
                     clientMessageId = clientMessageId,
                     createdAt = now,
+                    senderRole = senderRole.wire,
                     fileId = fileId,
                 )
             }
@@ -197,6 +205,10 @@ class DefaultMessagesRepository(
         }
     }
 
+    override suspend fun minSeqInDialog(dialogId: String): Long? = withContext(ioDispatcher) {
+        db.messagesQueries.minSeqInDialog(dialogId).executeAsOneOrNull()?.minSeq
+    }
+
     private fun upsertMessage(message: Message) {
         val localId = message.clientMessageId?.let { clientMessageId ->
             db.messagesQueries.selectLocalIdByClientMessageId(clientMessageId)
@@ -206,6 +218,7 @@ class DefaultMessagesRepository(
             db.messagesQueries.updateFromServerByClientMessageId(
                 seq = message.seq,
                 senderRole = message.senderRole.wire,
+                senderName = message.senderName,
                 type = message.type.wire,
                 text = message.text,
                 eventType = message.eventType,
@@ -220,6 +233,7 @@ class DefaultMessagesRepository(
                 dialogId = message.dialogId,
                 clientMessageId = message.clientMessageId,
                 senderRole = message.senderRole.wire,
+                senderName = message.senderName,
                 type = message.type.wire,
                 text = message.text,
                 eventType = message.eventType,
@@ -229,6 +243,7 @@ class DefaultMessagesRepository(
             )
             db.messagesQueries.updateBySeq(
                 seq = message.seq,
+                senderName = message.senderName,
                 text = message.text,
                 eventType = message.eventType,
                 payload = message.payload,

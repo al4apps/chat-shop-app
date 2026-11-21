@@ -3,6 +3,7 @@ package com.al4apps.chatshop.services.outbox
 import com.al4apps.chatshop.features.chats.domain.MessagesRepository
 import com.al4apps.chatshop.features.chats.domain.model.Message
 import com.al4apps.chatshop.features.chats.domain.model.SendState
+import com.al4apps.chatshop.features.chats.domain.model.SenderRole
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -45,6 +46,7 @@ class FakeMessagesRepository(
         dialogId: String,
         clientMessageId: String,
         text: String,
+        senderRole: SenderRole,
     ) = Unit
 
     override suspend fun enqueueImage(
@@ -54,6 +56,7 @@ class FakeMessagesRepository(
         mime: String,
         size: Long,
         localPath: String,
+        senderRole: SenderRole,
     ) = Unit
 
     override suspend fun enqueueVoice(
@@ -64,6 +67,7 @@ class FakeMessagesRepository(
         size: Long,
         durationSec: Int,
         localPath: String,
+        senderRole: SenderRole,
     ) = Unit
 
     override fun observePending(): Flow<List<Message>> =
@@ -95,6 +99,12 @@ class FakeMessagesRepository(
             }
         }
     }
+
+    override suspend fun minSeqInDialog(dialogId: String): Long? =
+        state.value
+            .filter { it.dialogId == dialogId }
+            .mapNotNull { it.seq }
+            .minOrNull()
 
     override suspend fun confirmSent(localId: Long, serverMessage: Message) {
         confirmed += localId to serverMessage

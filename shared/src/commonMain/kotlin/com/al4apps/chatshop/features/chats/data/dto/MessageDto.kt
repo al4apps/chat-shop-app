@@ -10,6 +10,7 @@ data class MessageDto(
     val dialogId: String,
     val senderId: String? = null,
     val senderRole: String,
+    val senderName: String? = null,
     val type: String,
     val text: String? = null,
     val eventType: String? = null,

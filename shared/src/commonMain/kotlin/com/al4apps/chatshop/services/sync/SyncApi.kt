@@ -18,8 +18,22 @@ interface SyncApi {
         limit: Int = MESSAGES_PAGE_LIMIT,
     ): AppResult<MessagesPageDto>
 
+    /** Последние [tail] сообщений — открытие диалога с конца. */
+    suspend fun getMessagesTail(
+        dialogId: String,
+        tail: Int = INITIAL_TAIL,
+    ): AppResult<MessagesPageDto>
+
+    /** Страница истории назад от [beforeSeq]. */
+    suspend fun getMessagesBefore(
+        dialogId: String,
+        beforeSeq: Long,
+        limit: Int = MESSAGES_PAGE_LIMIT,
+    ): AppResult<MessagesPageDto>
+
     companion object {
         const val DIALOGS_LIMIT = 50
         const val MESSAGES_PAGE_LIMIT = 100
+        const val INITIAL_TAIL = 50
     }
 }

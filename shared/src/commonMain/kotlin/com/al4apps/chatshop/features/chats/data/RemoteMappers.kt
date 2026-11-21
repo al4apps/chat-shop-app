@@ -29,6 +29,16 @@ fun DialogDto.toDomainOrNull(): Dialog? {
         lastMessageSeq = lastMessageSeq,
         createdAt = created,
         hasOperator = hasOperator,
+        queuedAt = queuedAt?.let(::parseInstantOrNull),
+        assignedAt = assignedAt?.let(::parseInstantOrNull),
+        closedAt = closedAt?.let(::parseInstantOrNull),
+        clientId = clientId,
+        clientPhone = clientPhone,
+        clientName = clientName,
+        clientBlocked = clientBlocked,
+        clientBlockReason = clientBlockReason,
+        assignedOperatorId = assignedOperatorId,
+        assignedOperatorName = assignedOperatorName,
     )
 }
 
@@ -40,6 +50,7 @@ fun MessageDto.toDomainOrNull(): Message? {
         dialogId = dialogId,
         clientMessageId = clientMessageId,
         senderRole = SenderRole.fromWire(senderRole),
+        senderName = senderName,
         type = MessageType.fromWire(type),
         text = text,
         eventType = eventType,

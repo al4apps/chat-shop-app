@@ -8,6 +8,7 @@ import com.al4apps.chatshop.core.media.compressImageToJpeg
 import com.al4apps.chatshop.features.chats.domain.MessagesInteractor
 import com.al4apps.chatshop.features.chats.domain.MessagesRepository
 import com.al4apps.chatshop.features.chats.domain.model.Message
+import com.al4apps.chatshop.features.chats.domain.model.SenderRole
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.Flow
 class DefaultMessagesInteractor(
     private val messagesRepository: MessagesRepository,
     private val fileStore: FileStore,
+    private val localSenderRole: SenderRole = SenderRole.CLIENT,
 ) : MessagesInteractor {
 
     override fun observeMessages(dialogId: String): Flow<List<Message>> =
@@ -26,6 +28,7 @@ class DefaultMessagesInteractor(
             dialogId = dialogId,
             clientMessageId = Uuid.random().toString(),
             text = text,
+            senderRole = localSenderRole,
         )
     }
 
@@ -40,6 +43,7 @@ class DefaultMessagesInteractor(
             mime = "image/jpeg",
             size = jpeg.size.toLong(),
             localPath = localPath,
+            senderRole = localSenderRole,
         )
     }
 
@@ -54,6 +58,7 @@ class DefaultMessagesInteractor(
             size = audio.bytes.size.toLong(),
             durationSec = audio.durationSec,
             localPath = localPath,
+            senderRole = localSenderRole,
         )
     }
 

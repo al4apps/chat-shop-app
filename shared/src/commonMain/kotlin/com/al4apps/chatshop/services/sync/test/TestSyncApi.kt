@@ -21,4 +21,19 @@ class TestSyncApi(
     ): AppResult<MessagesPageDto> = AppResult.Success(
         store.messages(dialogId = dialogId, afterSeq = afterSeq, limit = limit),
     )
+
+    override suspend fun getMessagesTail(
+        dialogId: String,
+        tail: Int,
+    ): AppResult<MessagesPageDto> = AppResult.Success(
+        store.messages(dialogId = dialogId, afterSeq = 0, limit = tail),
+    )
+
+    override suspend fun getMessagesBefore(
+        dialogId: String,
+        beforeSeq: Long,
+        limit: Int,
+    ): AppResult<MessagesPageDto> = AppResult.Success(
+        store.messagesBefore(dialogId = dialogId, beforeSeq = beforeSeq, limit = limit),
+    )
 }

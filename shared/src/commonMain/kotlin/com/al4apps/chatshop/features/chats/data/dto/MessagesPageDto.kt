@@ -7,4 +7,7 @@ import kotlinx.serialization.Serializable
 data class MessagesPageDto(
     val items: List<MessageDto> = emptyList(),
     val nextAfterSeq: Long? = null,
+    val prevBeforeSeq: Long? = null,
+    val hasMore: Boolean = false,
+    val serverTime: String? = null,
 )
