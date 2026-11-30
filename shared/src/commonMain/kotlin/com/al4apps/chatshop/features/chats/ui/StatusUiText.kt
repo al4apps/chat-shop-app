@@ -26,16 +26,12 @@ fun OrderStatus.toUiText(): UiText = when (this) {
 }
 
 fun OrderStatus.toBadgeTone(): StatusBadgeTone = when (this) {
-    OrderStatus.CREATED,
-    OrderStatus.PAID,
-    OrderStatus.PROCESSING,
-    -> StatusBadgeTone.ACCENT
-
-    OrderStatus.COMPLETED,
-    OrderStatus.UNKNOWN,
-    -> StatusBadgeTone.NEUTRAL
-
+    OrderStatus.CREATED -> StatusBadgeTone.WARNING
+    OrderStatus.PAID -> StatusBadgeTone.SUCCESS
+    OrderStatus.PROCESSING -> StatusBadgeTone.ACCENT
+    OrderStatus.COMPLETED -> StatusBadgeTone.SUCCESS
     OrderStatus.CANCELLED -> StatusBadgeTone.ERROR
+    OrderStatus.UNKNOWN -> StatusBadgeTone.NEUTRAL
 }
 
 fun DialogStatus.toUiText(): UiText = when (this) {
@@ -52,7 +48,6 @@ fun DialogStatus.toBadgeTone(): StatusBadgeTone = when (this) {
     DialogStatus.ACTIVE,
     -> StatusBadgeTone.ACCENT
 
-    DialogStatus.CLOSED,
-    DialogStatus.UNKNOWN,
-    -> StatusBadgeTone.NEUTRAL
+    DialogStatus.CLOSED -> StatusBadgeTone.SUCCESS
+    DialogStatus.UNKNOWN -> StatusBadgeTone.NEUTRAL
 }

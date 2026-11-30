@@ -1,5 +1,7 @@
 package com.al4apps.chatshop.core.design.widgets
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -24,12 +26,16 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * Топбар экрана. Принадлежит конкретному экрану (не общий), размещается
  * экраном под его собственными insets.
+ *
+ * Заголовок может иметь подзаголовок и быть кликабельным (например, открыть карточку клиента).
  */
 @Composable
 fun AppTopBar(
     title: String,
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
     onBackClick: (() -> Unit)? = null,
+    onTitleClick: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val dividerColor = AppTheme.colors.divider
@@ -58,14 +64,28 @@ fun AppTopBar(
         } else {
             Spacer(modifier = Modifier.width(12.dp))
         }
-        Text(
-            text = title,
-            style = AppTheme.typography.title,
-            color = AppTheme.colors.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .then(if (onTitleClick != null) Modifier.clickable(onClick = onTitleClick) else Modifier),
+        ) {
+            Text(
+                text = title,
+                style = AppTheme.typography.title,
+                color = AppTheme.colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = AppTheme.typography.caption,
+                    color = AppTheme.colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
         actions()
     }
 }

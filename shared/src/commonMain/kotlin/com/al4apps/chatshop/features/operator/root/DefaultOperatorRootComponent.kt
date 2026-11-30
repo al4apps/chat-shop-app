@@ -20,6 +20,7 @@ import com.al4apps.chatshop.features.operator.data.OperatorApi
 import com.al4apps.chatshop.features.operator.data.OperatorDialogsStores
 import com.al4apps.chatshop.features.operator.data.OperatorSessionCleaner
 import com.al4apps.chatshop.features.operator.data.dto.AppVersionDto
+import com.al4apps.chatshop.features.operator.clientinfo.DefaultOperatorClientInfoComponent
 import com.al4apps.chatshop.features.operator.dialog.DefaultOperatorDialogComponent
 import com.al4apps.chatshop.features.operator.domain.Permission
 import com.al4apps.chatshop.features.operator.domain.RolePermissions
@@ -152,12 +153,18 @@ class DefaultOperatorRootComponent(
             is OperatorRootComponent.Child.Home -> target == Config.Denied || permissionsChanged
             is OperatorRootComponent.Child.Admin -> target == Config.Denied || permissionsChanged
             is OperatorRootComponent.Child.Dialog -> target == Config.Denied || permissionsChanged
+            is OperatorRootComponent.Child.ClientInfo -> target == Config.Denied || permissionsChanged
             is OperatorRootComponent.Child.Update -> false
             else -> true
         }
         if (shouldRoute && stack.value.active.configuration != target) {
             navigation.replaceAll(target)
         }
+    }
+
+    private fun checkUpdateNow() {
+        versionChecked = false
+        scope.launch { checkVersionOrRefresh() }
     }
 
     private fun logout() {
@@ -197,11 +204,13 @@ class DefaultOperatorRootComponent(
                     stores = dialogsStores,
                     operatorApi = operatorApi,
                     dialogsRepository = dialogsRepository,
-                    syncService = syncService,
+                    sessionManager = sessionManager,
                     permissions = permissions,
+                    currentVersionCode = currentVersionCode,
                     onDialogSelected = { dialogId -> navigation.pushNew(Config.Dialog(dialogId)) },
-                    onAdminClickCallback = { navigation.pushNew(Config.Admin) },
-                    onLogoutCallback = ::logout,
+                    onAdminClick = { navigation.pushNew(Config.Admin) },
+                    onCheckUpdate = ::checkUpdateNow,
+                    onLogout = ::logout,
                     onForbidden = { scope.launch { refreshProfileAndRoute() } },
                 ),
             )
@@ -211,7 +220,12 @@ class DefaultOperatorRootComponent(
             DefaultOperatorAdminComponent(
                 componentContext = context,
                 adminApi = adminApi,
-                onBackClick = navigation::pop,
+                currentUserId = sessionManager.currentUser?.userId,
+                canAdmin = sessionManager.currentUser
+                    ?.let { RolePermissions.of(it.role) }
+                    ?.any { permission -> permission in ADMIN_PERMISSIONS }
+                    ?: false,
+                onExit = navigation::pop,
             ),
         )
 
@@ -241,7 +255,30 @@ class DefaultOperatorRootComponent(
                 audioPlayer = audioPlayer,
                 onForbidden = { scope.launch { refreshProfileAndRoute() } },
                 onBackClick = navigation::pop,
+                onClientInfoClick = { navigation.pushNew(Config.ClientInfo(config.dialogId)) },
             ),
+        )
+
+        is Config.ClientInfo -> OperatorRootComponent.Child.ClientInfo(
+            DefaultOperatorClientInfoComponent(
+                componentContext = context,
+                dialogId = config.dialogId,
+                dialogsRepository = dialogsRepository,
+                adminApi = adminApi,
+                canAdmin = sessionManager.currentUser
+                    ?.let { RolePermissions.of(it.role) }
+                    ?.any { permission -> permission in ADMIN_PERMISSIONS }
+                    ?: false,
+                onBackClick = navigation::pop,
+            ),
+        )
+    }
+
+    private companion object {
+        val ADMIN_PERMISSIONS = setOf(
+            Permission.ADMIN_OPERATORS,
+            Permission.ADMIN_USERS,
+            Permission.ADMIN_MAINTENANCE,
         )
     }
 
@@ -268,5 +305,8 @@ class DefaultOperatorRootComponent(
 
         @Serializable
         data class Dialog(val dialogId: String) : Config
+
+        @Serializable
+        data class ClientInfo(val dialogId: String) : Config
     }
 }

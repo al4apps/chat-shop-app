@@ -5,7 +5,7 @@ import com.al4apps.chatshop.features.operator.dialog.model.OperatorDialogState
 import com.al4apps.chatshop.features.operator.dialog.model.OperatorOrderAction
 import kotlinx.coroutines.flow.StateFlow
 
-/** Операторский экран диалога: лента/медиа + команды заказа, блокировка и закрытие. */
+/** Операторский экран диалога: лента/медиа, заказ, меню действий и блокировка. */
 interface OperatorDialogComponent {
 
     val dialogId: String
@@ -17,6 +17,14 @@ interface OperatorDialogComponent {
 
     fun onBack()
 
+    /** Тап по заголовку: карточка клиента. */
+    fun onClientClick()
+
+    /** Открыть единое меню действий. */
+    fun onActionsClick()
+
+    fun onOverlayDismiss()
+
     fun onOrderAction(action: OperatorOrderAction)
 
     fun onOrderDescriptionChange(value: String)
@@ -25,15 +33,11 @@ interface OperatorDialogComponent {
 
     fun onOrderConfirm()
 
-    fun onOrderDismiss()
-
     fun onBlockClick()
 
     fun onBlockReasonChange(value: String)
 
     fun onBlockConfirm()
-
-    fun onBlockDismiss()
 
     fun onUnblockClick()
 
@@ -41,11 +45,9 @@ interface OperatorDialogComponent {
 
     fun onCloseDialog()
 
+    fun onConfirmAction()
+
     fun onLoadOlder()
 
     fun onRetry()
-
-    fun onConfirmAction()
-
-    fun onDismissConfirmation()
 }

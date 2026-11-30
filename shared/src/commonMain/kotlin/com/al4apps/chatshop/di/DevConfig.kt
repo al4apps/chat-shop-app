@@ -7,5 +7,5 @@ package com.al4apps.chatshop.di
  * Перед release-сборкой выставить `false` и проверить реальный auth/чаты.
  */
 object DevConfig {
-    const val TEST_MODE: Boolean = true
+    const val TEST_MODE: Boolean = false
 }

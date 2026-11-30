@@ -31,6 +31,7 @@ import chatshop.shared.generated.resources.first_order_title
 import chatshop.shared.generated.resources.new_order_title
 import com.al4apps.chatshop.core.design.icons.AppIcons
 import com.al4apps.chatshop.core.design.theme.AppTheme
+import com.al4apps.chatshop.core.permissions.rememberRecordAudioPermission
 import com.al4apps.chatshop.core.design.widgets.AppIconButton
 import com.al4apps.chatshop.core.design.widgets.AppTopBar
 import com.al4apps.chatshop.core.design.widgets.MessageInputBar
@@ -45,6 +46,9 @@ fun FirstOrderScreen(
     modifier: Modifier = Modifier,
 ) {
     val uiState by component.uiState.collectAsStateWithLifecycle()
+    val recordPermission = rememberRecordAudioPermission { granted ->
+        if (granted) component.onRecordStart()
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         if (component.hasBack) {
@@ -84,7 +88,7 @@ fun FirstOrderScreen(
             } else {
                 RecordButton(
                     enabled = uiState.canRecord && !uiState.isSubmitting,
-                    onClick = component::onRecordStart,
+                    onClick = { recordPermission.request() },
                     modifier = Modifier.padding(top = 40.dp),
                 )
             }

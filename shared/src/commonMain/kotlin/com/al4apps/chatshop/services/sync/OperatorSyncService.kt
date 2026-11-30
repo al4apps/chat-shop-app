@@ -89,14 +89,14 @@ class OperatorSyncService(
     }
 
     /** Подгрузка истории назад от самого раннего загруженного `seq`. */
-    suspend fun syncOlderMessages(dialogId: String) {
-        val beforeSeq = messagesRepository.minSeqInDialog(dialogId) ?: return
+    suspend fun syncOlderMessages(dialogId: String): Boolean {
+        val beforeSeq = messagesRepository.minSeqInDialog(dialogId) ?: return false
         val result = syncApi.getMessagesBefore(dialogId = dialogId, beforeSeq = beforeSeq)
-        if (result !is AppResult.Success) return
+        if (result !is AppResult.Success) return false
         val messages = result.value.items.mapNotNull { it.toDomainOrNull() }
-        if (messages.isNotEmpty()) {
-            messagesRepository.upsertFromServer(messages)
-        }
+        if (messages.isEmpty()) return false
+        messagesRepository.upsertFromServer(messages)
+        return true
     }
 
     /** Догрузка новых сообщений открытого диалога по курсору `afterSeq`. */

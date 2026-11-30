@@ -60,7 +60,10 @@ fun StatusBadge(
     val (container, content) = when (tone) {
         StatusBadgeTone.ACCENT -> AppTheme.colors.accentSoft to AppTheme.colors.accent
         StatusBadgeTone.NEUTRAL -> AppTheme.colors.disabledContainer to AppTheme.colors.textSecondary
-        StatusBadgeTone.ERROR -> AppTheme.colors.disabledContainer to AppTheme.colors.error
+        StatusBadgeTone.WARNING -> AppTheme.colors.warningSoft to AppTheme.colors.warning
+        StatusBadgeTone.SUCCESS -> AppTheme.colors.successSoft to AppTheme.colors.success
+        StatusBadgeTone.INFO -> AppTheme.colors.infoSoft to AppTheme.colors.info
+        StatusBadgeTone.ERROR -> AppTheme.colors.dangerSoft to AppTheme.colors.error
     }
     AppBadge(
         text = text.resolve(),

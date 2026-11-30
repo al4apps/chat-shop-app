@@ -1,38 +1,29 @@
 package com.al4apps.chatshop.features.operator.home
 
+import com.al4apps.chatshop.features.operator.home.model.OperatorHomeTab
 import com.al4apps.chatshop.features.operator.home.model.OperatorHomeUiState
-import com.al4apps.chatshop.features.operator.home.model.OperatorTab
+import com.al4apps.chatshop.features.operator.mine.OperatorMineComponent
+import com.al4apps.chatshop.features.operator.profile.OperatorProfileComponent
+import com.al4apps.chatshop.features.operator.queue.OperatorQueueComponent
+import com.arkivanov.decompose.router.stack.ChildStack
+import com.arkivanov.decompose.value.Value
 import kotlinx.coroutines.flow.StateFlow
 
-/** Операторский home: очередь, «Мои», история и вход в админку по правам. */
+/** Shell операторского home: нижняя навигация и три дочерних экрана. */
 interface OperatorHomeComponent {
+
+    val stack: Value<ChildStack<*, Child>>
 
     val uiState: StateFlow<OperatorHomeUiState>
 
-    /** Доступно ли админ-окно (права `ADMIN_*`). */
-    val canAdmin: Boolean
+    fun onTabSelected(tab: OperatorHomeTab)
 
-    fun onTabSelected(tab: OperatorTab)
+    sealed interface Child {
 
-    fun onSearchQueryChange(query: String)
+        class Queue(val component: OperatorQueueComponent) : Child
 
-    fun onBlockedFilterToggle()
+        class Mine(val component: OperatorMineComponent) : Child
 
-    fun onRefresh()
-
-    fun onLoadMore()
-
-    fun onTakeClick(dialogId: String)
-
-    fun onDialogClick(dialogId: String)
-
-    fun onEndShift()
-
-    fun onEndShiftConfirm()
-
-    fun onEndShiftDismiss()
-
-    fun onAdminClick()
-
-    fun onLogout()
+        class Profile(val component: OperatorProfileComponent) : Child
+    }
 }

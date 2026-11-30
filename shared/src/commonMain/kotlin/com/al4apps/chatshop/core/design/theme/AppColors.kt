@@ -23,4 +23,11 @@ data class AppColors(
     val disabledContent: Color = Color(0xFF98A2B3),
     val error: Color = Color(0xFFE5484D),
     val onError: Color = Color(0xFFFFFFFF),
+    val warning: Color = Color(0xFFB54708),
+    val warningSoft: Color = Color(0xFFFEF0C7),
+    val success: Color = Color(0xFF067647),
+    val successSoft: Color = Color(0xFFDCFAE6),
+    val info: Color = Color(0xFF175CD3),
+    val infoSoft: Color = Color(0xFFEFF8FF),
+    val dangerSoft: Color = Color(0xFFFEE4E2),
 )

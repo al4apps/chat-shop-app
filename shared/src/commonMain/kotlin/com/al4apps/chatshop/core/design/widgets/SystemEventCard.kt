@@ -43,11 +43,17 @@ fun SystemEventCard(
     val iconContainer = when (tone) {
         StatusBadgeTone.ACCENT -> AppTheme.colors.accentSoft
         StatusBadgeTone.NEUTRAL -> AppTheme.colors.disabledContainer
-        StatusBadgeTone.ERROR -> AppTheme.colors.error.copy(alpha = 0.1f)
+        StatusBadgeTone.WARNING -> AppTheme.colors.warningSoft
+        StatusBadgeTone.SUCCESS -> AppTheme.colors.successSoft
+        StatusBadgeTone.INFO -> AppTheme.colors.infoSoft
+        StatusBadgeTone.ERROR -> AppTheme.colors.dangerSoft
     }
     val iconTint = when (tone) {
         StatusBadgeTone.ACCENT -> AppTheme.colors.accent
         StatusBadgeTone.NEUTRAL -> AppTheme.colors.textSecondary
+        StatusBadgeTone.WARNING -> AppTheme.colors.warning
+        StatusBadgeTone.SUCCESS -> AppTheme.colors.success
+        StatusBadgeTone.INFO -> AppTheme.colors.info
         StatusBadgeTone.ERROR -> AppTheme.colors.error
     }
 

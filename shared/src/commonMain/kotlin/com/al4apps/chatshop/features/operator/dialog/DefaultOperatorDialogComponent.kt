@@ -9,6 +9,7 @@ import com.al4apps.chatshop.core.network.AppResult
 import com.al4apps.chatshop.core.ui.UiText
 import com.al4apps.chatshop.core.ui.toUiText
 import chatshop.shared.generated.resources.Res
+import chatshop.shared.generated.resources.operator_order_new
 import chatshop.shared.generated.resources.operator_order_required
 import chatshop.shared.generated.resources.operator_reason_required
 import com.al4apps.chatshop.features.chats.data.ChatsApi
@@ -21,13 +22,17 @@ import com.al4apps.chatshop.features.chats.domain.ChatsInteractor
 import com.al4apps.chatshop.features.chats.domain.DialogsRepository
 import com.al4apps.chatshop.features.chats.domain.MessagesInteractor
 import com.al4apps.chatshop.features.chats.domain.model.Dialog
+import com.al4apps.chatshop.features.chats.domain.model.DialogStatus
 import com.al4apps.chatshop.features.chats.domain.model.OrderStatus
 import com.al4apps.chatshop.features.chats.domain.model.SenderRole
+import com.al4apps.chatshop.features.chats.ui.toBadgeTone
 import com.al4apps.chatshop.features.chats.ui.toUiText
 import com.al4apps.chatshop.features.operator.data.OperatorApi
-import com.al4apps.chatshop.features.operator.dialog.model.OperatorDialogConfirmation
+import com.al4apps.chatshop.features.operator.dialog.model.OperatorConfirmKind
+import com.al4apps.chatshop.features.operator.dialog.model.OperatorDialogOverlay
 import com.al4apps.chatshop.features.operator.dialog.model.OperatorDialogState
 import com.al4apps.chatshop.features.operator.dialog.model.OperatorOrderAction
+import com.al4apps.chatshop.features.operator.dialog.model.OperatorOrderUi
 import com.al4apps.chatshop.features.operator.domain.OperatorError
 import com.al4apps.chatshop.services.sync.OperatorSyncService
 import com.al4apps.chatshop.services.sync.SyncService
@@ -37,12 +42,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
 
 class DefaultOperatorDialogComponent(
     componentContext: ComponentContext,
     override val dialogId: String,
-    private val chatsInteractor: ChatsInteractor,
-    private val messagesInteractor: MessagesInteractor,
+    chatsInteractor: ChatsInteractor,
+    messagesInteractor: MessagesInteractor,
     private val chatsApi: ChatsApi,
     private val operatorApi: OperatorApi,
     private val dialogsRepository: DialogsRepository,
@@ -53,6 +59,7 @@ class DefaultOperatorDialogComponent(
     audioPlayer: AudioPlayer,
     private val onForbidden: () -> Unit,
     private val onBackClick: () -> Unit,
+    private val onClientInfoClick: () -> Unit,
 ) : OperatorDialogComponent, ComponentContext by componentContext {
 
     private val scope = CoroutineFeature.attachedTo(lifecycle)
@@ -70,129 +77,140 @@ class DefaultOperatorDialogComponent(
         assembler = DialogAssembler(myRole = SenderRole.OPERATOR),
     )
 
-    private val flags = MutableStateFlow(Flags())
+    private val local = MutableStateFlow(Local())
 
     override val state: StateFlow<OperatorDialogState> = combine(
         chatsInteractor.observeDialog(dialogId),
-        flags,
-    ) { dialog, local ->
-        assemble(dialog, local)
+        local,
+    ) { dialog, current ->
+        assemble(dialog, current)
     }.stateIn(
         scope = scope,
         started = kotlinx.coroutines.flow.SharingStarted.Eagerly,
-        initialValue = assemble(null, flags.value),
+        initialValue = assemble(null, local.value),
     )
 
     init {
         scope.launch {
             operatorSyncService.syncInitialMessages(dialogId)
-            operatorApi.getDialog(dialogId).let { result ->
-                if (result is AppResult.Success) {
-                    result.value.toDomainOrNull()?.let { dialogsRepository.upsertFromServer(listOf(it)) }
-                }
+            val result = operatorApi.getDialog(dialogId)
+            if (result is AppResult.Success) {
+                result.value.toDomainOrNull()?.let { dialogsRepository.upsertFromServer(listOf(it)) }
             }
         }
     }
 
     override fun onBack() = onBackClick()
 
+    override fun onClientClick() = onClientInfoClick()
+
+    override fun onActionsClick() {
+        local.value = local.value.copy(overlay = OperatorDialogOverlay.Menu)
+    }
+
+    override fun onOverlayDismiss() {
+        local.value = local.value.copy(overlay = null)
+    }
+
     override fun onOrderAction(action: OperatorOrderAction) {
         when (action) {
-            OperatorOrderAction.CREATE, OperatorOrderAction.EDIT -> openOrderDialog(action)
+            OperatorOrderAction.CREATE, OperatorOrderAction.EDIT -> openOrderEditor(action)
             else -> sendCommand(action.command)
         }
     }
 
     override fun onOrderDescriptionChange(value: String) {
-        flags.value = flags.value.copy(orderDescription = value)
+        local.value = local.value.copy(orderDescription = value)
     }
 
     override fun onOrderAmountChange(value: String) {
-        flags.value = flags.value.copy(orderAmountInput = value)
+        local.value = local.value.copy(orderAmountInput = value)
     }
 
     override fun onOrderConfirm() {
-        val local = flags.value
-        if (local.orderDescription.isBlank() || local.orderAmountInput.isBlank()) {
-            flags.value = local.copy(error = UiText(Res.string.operator_order_required))
+        val current = local.value
+        if (current.orderDescription.isBlank() || current.orderAmountInput.isBlank()) {
+            local.value = current.copy(error = UiText(Res.string.operator_order_required))
             return
         }
         sendCommand(
             type = "ORDER_CREATED",
-            description = local.orderDescription.trim(),
-            amount = local.orderAmountInput.trim(),
-            onSuccess = { flags.value = flags.value.copy(isOrderDialogVisible = false) },
+            description = current.orderDescription.trim(),
+            amount = current.orderAmountInput.trim(),
+            onSuccess = { local.value = local.value.copy(overlay = null) },
         )
     }
 
-    override fun onOrderDismiss() {
-        flags.value = flags.value.copy(isOrderDialogVisible = false)
-    }
-
     override fun onBlockClick() {
-        flags.value = flags.value.copy(isBlockDialogVisible = true, blockReason = "")
+        local.value = local.value.copy(overlay = OperatorDialogOverlay.BlockReason, blockReason = "")
     }
 
     override fun onBlockReasonChange(value: String) {
-        flags.value = flags.value.copy(blockReason = value)
+        local.value = local.value.copy(blockReason = value)
     }
 
     override fun onBlockConfirm() {
-        val reason = flags.value.blockReason.trim()
+        val reason = local.value.blockReason.trim()
         if (reason.isEmpty()) {
-            flags.value = flags.value.copy(error = UiText(Res.string.operator_reason_required))
+            local.value = local.value.copy(error = UiText(Res.string.operator_reason_required))
             return
         }
         scope.launch {
             when (val result = operatorApi.blockClient(dialogId, reason)) {
                 is AppResult.Success -> {
                     result.value.toDomainOrNull()?.let { dialogsRepository.upsertFromServer(listOf(it)) }
-                    flags.value = flags.value.copy(isBlockDialogVisible = false, blockReason = "")
+                    local.value = local.value.copy(overlay = null, blockReason = "")
                 }
+
                 is AppResult.Failure -> handleError(result.error)
             }
         }
     }
 
-    override fun onBlockDismiss() {
-        flags.value = flags.value.copy(isBlockDialogVisible = false)
-    }
-
     override fun onUnblockClick() {
+        local.value = local.value.copy(overlay = null)
         scope.launch {
             when (val result = operatorApi.unblockClient(dialogId)) {
                 is AppResult.Success -> {
                     result.value.toDomainOrNull()?.let { dialogsRepository.upsertFromServer(listOf(it)) }
                 }
+
                 is AppResult.Failure -> handleError(result.error)
             }
         }
     }
 
     override fun onRelease() {
-        flags.value = flags.value.copy(confirmation = OperatorDialogConfirmation.RELEASE)
+        local.value = local.value.copy(overlay = OperatorDialogOverlay.Confirm(OperatorConfirmKind.RELEASE))
     }
 
     override fun onCloseDialog() {
-        flags.value = flags.value.copy(confirmation = OperatorDialogConfirmation.CLOSE)
+        local.value = local.value.copy(overlay = OperatorDialogOverlay.Confirm(OperatorConfirmKind.CLOSE))
     }
 
     override fun onConfirmAction() {
-        when (flags.value.confirmation) {
-            OperatorDialogConfirmation.RELEASE -> {
-                flags.value = flags.value.copy(confirmation = null)
-                executeRelease()
-            }
-            OperatorDialogConfirmation.CLOSE -> {
-                flags.value = flags.value.copy(confirmation = null)
-                sendCommand("DIALOG_CLOSED")
-            }
-            null -> Unit
+        val overlay = local.value.overlay
+        if (overlay !is OperatorDialogOverlay.Confirm) return
+        local.value = local.value.copy(overlay = null)
+        when (overlay.kind) {
+            OperatorConfirmKind.RELEASE -> executeRelease()
+            OperatorConfirmKind.CLOSE -> sendCommand("DIALOG_CLOSED")
+            OperatorConfirmKind.BLOCK -> Unit
         }
     }
 
-    override fun onDismissConfirmation() {
-        flags.value = flags.value.copy(confirmation = null)
+    override fun onLoadOlder() {
+        scope.launch {
+            val loaded = operatorSyncService.syncOlderMessages(dialogId)
+            if (!loaded) {
+                local.value = local.value.copy(hasOlder = false)
+            }
+        }
+    }
+
+    override fun onRetry() {
+        local.value = local.value.copy(error = null)
+        refreshDialog()
     }
 
     private fun executeRelease() {
@@ -202,32 +220,24 @@ class DefaultOperatorDialogComponent(
                     result.value.toDomainOrNull()?.let { dialogsRepository.upsertFromServer(listOf(it)) }
                     onBackClick()
                 }
+
                 is AppResult.Failure -> handleError(result.error)
             }
         }
     }
 
-    override fun onLoadOlder() {
-        scope.launch { operatorSyncService.syncOlderMessages(dialogId) }
-    }
-
-    override fun onRetry() {
-        flags.value = flags.value.copy(error = null)
-        refreshDialog()
-    }
-
-    private fun openOrderDialog(action: OperatorOrderAction) {
-        val dialog = state.value
-        flags.value = flags.value.copy(
-            isOrderDialogVisible = true,
+    private fun openOrderEditor(action: OperatorOrderAction) {
+        val current = state.value
+        local.value = local.value.copy(
+            overlay = OperatorDialogOverlay.OrderEditor,
             isEditOffer = action == OperatorOrderAction.EDIT,
             orderDescription = if (action == OperatorOrderAction.EDIT) {
-                state.value.currentDescription.orEmpty()
+                current.orderDescription
             } else {
                 ""
             },
             orderAmountInput = if (action == OperatorOrderAction.EDIT) {
-                state.value.currentAmount.orEmpty()
+                current.orderAmountInput
             } else {
                 ""
             },
@@ -240,7 +250,7 @@ class DefaultOperatorDialogComponent(
         amount: String? = null,
         onSuccess: () -> Unit = {},
     ) {
-        flags.value = flags.value.copy(isWorking = true, error = null)
+        local.value = local.value.copy(isWorking = true, error = null)
         scope.launch {
             val result = chatsApi.sendOrderCommand(
                 dialogId = dialogId,
@@ -249,16 +259,16 @@ class DefaultOperatorDialogComponent(
             when (result) {
                 is AppResult.Success -> {
                     result.value.toDomainOrNull()?.let { dialogsRepository.upsertFromServer(listOf(it)) }
-                    flags.value = flags.value.copy(isWorking = false)
+                    local.value = local.value.copy(isWorking = false)
                     onSuccess()
                 }
+
                 is AppResult.Failure -> {
-                    flags.value = flags.value.copy(isWorking = false)
-                    val error = result.error
-                    if (error is AppError.Api && error.code == "invalid_command_state") {
+                    local.value = local.value.copy(isWorking = false)
+                    if (result.error is AppError.Api && result.error.code == "invalid_command_state") {
                         refreshDialog()
                     }
-                    handleError(error)
+                    handleError(result.error)
                 }
             }
         }
@@ -270,39 +280,72 @@ class DefaultOperatorDialogComponent(
                 is AppResult.Success -> result.value.toDomainOrNull()?.let {
                     dialogsRepository.upsertFromServer(listOf(it))
                 }
+
                 is AppResult.Failure -> handleError(result.error)
             }
         }
     }
 
     private fun handleError(error: AppError) {
-        flags.value = flags.value.copy(error = error.toUiText())
+        local.value = local.value.copy(error = error.toUiText())
         if (OperatorError.requiresProfileRefresh(error)) {
             onForbidden()
         }
     }
 
-    private fun assemble(dialog: Dialog?, local: Flags): OperatorDialogState = OperatorDialogState(
-        clientLabel = dialog?.clientLabel,
-        clientBlocked = dialog?.clientBlocked == true,
-        clientBlockReason = dialog?.clientBlockReason,
-        orderNo = dialog?.orderNo ?: 0,
-        orderStatus = dialog?.orderStatus?.toUiText(),
-        orderAmount = dialog?.orderAmount?.asDisplayString(),
-        currentDescription = dialog?.orderDescription,
-        currentAmount = dialog?.orderAmount?.asDisplayString(),
-        actions = dialog?.actions().orEmpty(),
-        isClosed = dialog?.status == com.al4apps.chatshop.features.chats.domain.model.DialogStatus.CLOSED,
-        isWorking = local.isWorking,
-        error = local.error,
-        isBlockDialogVisible = local.isBlockDialogVisible,
-        blockReason = local.blockReason,
-        isOrderDialogVisible = local.isOrderDialogVisible,
-        orderDescription = local.orderDescription,
-        orderAmountInput = local.orderAmountInput,
-        isEditOffer = local.isEditOffer,
-        confirmation = local.confirmation,
-    )
+    private fun assemble(dialog: Dialog?, localState: Local): OperatorDialogState {
+        val actions = dialog?.actions().orEmpty()
+        val primary = dialog?.primaryAction()
+        val order = dialog?.let {
+            if (it.orderNo > 0 || actions.isNotEmpty()) {
+                val status = it.orderStatus
+                OperatorOrderUi(
+                    no = it.orderNo,
+                    status = status?.toUiText() ?: UiText(Res.string.operator_order_new),
+                    statusTone = status?.toBadgeTone() ?: com.al4apps.chatshop.core.design.model.StatusBadgeTone.NEUTRAL,
+                    amount = it.orderAmount?.asDisplayString(),
+                    primary = primary,
+                    menuActions = actions.filterNot { action -> action == primary },
+                )
+            } else {
+                null
+            }
+        }
+
+        return OperatorDialogState(
+            clientId = dialog?.clientId,
+            clientName = dialog?.clientName?.takeIf { it.isNotBlank() },
+            clientPhone = dialog?.clientPhone.orEmpty(),
+            clientBlocked = dialog?.clientBlocked == true,
+            clientBlockReason = dialog?.clientBlockReason,
+            order = order,
+            waitingMinutes = dialog?.waitingMinutes(),
+            isClosed = dialog?.status == DialogStatus.CLOSED,
+            hasOlder = localState.hasOlder,
+            isWorking = localState.isWorking,
+            error = localState.error,
+            overlay = localState.overlay,
+            blockReason = localState.blockReason,
+            orderDescription = localState.orderDescription,
+            orderAmountInput = localState.orderAmountInput,
+            isEditOffer = localState.isEditOffer,
+        )
+    }
+
+    private fun Dialog.waitingMinutes(): Int? {
+        val last = lastMessageAt ?: return null
+        if ((lastMessageSeq ?: 0L) <= lastReadSeq) return null
+        val minutes = (Clock.System.now() - last).inWholeMinutes
+        return minutes.takeIf { it >= 0 }?.toInt()
+    }
+
+    private fun Dialog.primaryAction(): OperatorOrderAction? = when (orderStatus) {
+        null, OrderStatus.COMPLETED, OrderStatus.CANCELLED -> OperatorOrderAction.CREATE
+        OrderStatus.CREATED -> OperatorOrderAction.PAID
+        OrderStatus.PAID -> OperatorOrderAction.PROCESSING
+        OrderStatus.PROCESSING -> OperatorOrderAction.COMPLETE
+        OrderStatus.UNKNOWN -> null
+    }
 
     private fun Dialog.actions(): List<OperatorOrderAction> = when (orderStatus) {
         null, OrderStatus.COMPLETED, OrderStatus.CANCELLED -> listOf(OperatorOrderAction.CREATE)
@@ -311,6 +354,7 @@ class DefaultOperatorDialogComponent(
             OperatorOrderAction.PAID,
             OperatorOrderAction.CANCEL,
         )
+
         OrderStatus.PAID -> listOf(OperatorOrderAction.PROCESSING, OperatorOrderAction.CANCEL)
         OrderStatus.PROCESSING -> listOf(OperatorOrderAction.COMPLETE, OperatorOrderAction.CANCEL)
         OrderStatus.UNKNOWN -> emptyList()
@@ -325,15 +369,14 @@ class DefaultOperatorDialogComponent(
             OperatorOrderAction.CANCEL -> "ORDER_CANCELLED"
         }
 
-    private data class Flags(
+    private data class Local(
         val isWorking: Boolean = false,
         val error: UiText? = null,
-        val isBlockDialogVisible: Boolean = false,
+        val overlay: OperatorDialogOverlay? = null,
         val blockReason: String = "",
-        val isOrderDialogVisible: Boolean = false,
         val orderDescription: String = "",
         val orderAmountInput: String = "",
         val isEditOffer: Boolean = false,
-        val confirmation: OperatorDialogConfirmation? = null,
+        val hasOlder: Boolean = true,
     )
 }

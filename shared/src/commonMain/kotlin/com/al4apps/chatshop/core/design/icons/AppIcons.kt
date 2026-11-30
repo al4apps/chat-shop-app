@@ -2,6 +2,8 @@ package com.al4apps.chatshop.core.design.icons
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
@@ -478,4 +480,260 @@ object AppIcons {
             }
         }.build()
     }
+
+    val More: ImageVector by lazy {
+        icon("More") {
+            path(fill = SolidColor(Color.Black)) {
+                circle(5f, 12f, 2f)
+                circle(12f, 12f, 2f)
+                circle(19f, 12f, 2f)
+            }
+        }
+    }
+
+    val MoreVert: ImageVector by lazy {
+        icon("MoreVert") {
+            path(fill = SolidColor(Color.Black)) {
+                circle(12f, 5f, 2f)
+                circle(12f, 12f, 2f)
+                circle(12f, 19f, 2f)
+            }
+        }
+    }
+
+    val Tune: ImageVector by lazy {
+        icon("Tune") {
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 2f, strokeLineCap = StrokeCap.Round) {
+                moveTo(3f, 7f); horizontalLineTo(21f)
+                moveTo(3f, 12f); horizontalLineTo(21f)
+                moveTo(3f, 17f); horizontalLineTo(21f)
+            }
+            path(fill = SolidColor(Color.Black)) {
+                circle(9f, 7f, 2.6f)
+                circle(15f, 12f, 2.6f)
+                circle(7f, 17f, 2.6f)
+            }
+        }
+    }
+
+    val Search: ImageVector by lazy {
+        icon("Search") {
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 2f) {
+                circleStroke(10.5f, 10.5f, 6.4f)
+            }
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 2.2f, strokeLineCap = StrokeCap.Round) {
+                moveTo(15.4f, 15.4f); lineTo(20f, 20f)
+            }
+        }
+    }
+
+    val Person: ImageVector by lazy {
+        icon("Person") {
+            path(fill = SolidColor(Color.Black)) {
+                circle(12f, 8f, 3.8f)
+                moveTo(4.8f, 19.8f)
+                curveTo(4.8f, 15.9f, 8f, 14.2f, 12f, 14.2f)
+                curveTo(16f, 14.2f, 19.2f, 15.9f, 19.2f, 19.8f)
+                close()
+            }
+        }
+    }
+
+    val Block: ImageVector by lazy {
+        icon("Block") {
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 2f) {
+                circleStroke(12f, 12f, 9f)
+            }
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 2.2f, strokeLineCap = StrokeCap.Round) {
+                moveTo(5.8f, 5.8f); lineTo(18.2f, 18.2f)
+            }
+        }
+    }
+
+    val ChevronRight: ImageVector by lazy {
+        icon("ChevronRight") {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(9.6f, 5.8f); lineTo(8.2f, 7.2f); lineTo(12.8f, 12f)
+                lineTo(8.2f, 16.8f); lineTo(9.6f, 18.2f); lineTo(15.6f, 12f)
+                close()
+            }
+        }
+    }
+
+    val Logout: ImageVector by lazy {
+        icon("Logout") {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(4f, 4f); lineTo(11f, 4f); lineTo(11f, 6f); lineTo(6f, 6f)
+                lineTo(6f, 18f); lineTo(11f, 18f); lineTo(11f, 20f); lineTo(4f, 20f)
+                close()
+                moveTo(13.5f, 11f); lineTo(17.6f, 11f); lineTo(15.4f, 8.8f)
+                lineTo(16.8f, 7.4f); lineTo(21f, 11.6f); lineTo(16.8f, 15.8f)
+                lineTo(15.4f, 14.4f); lineTo(17.6f, 12.2f); lineTo(13.5f, 12.2f)
+                close()
+            }
+        }
+    }
+
+    val Shield: ImageVector by lazy {
+        icon("Shield") {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(12f, 2f); lineTo(20f, 5.5f); lineTo(20f, 11f)
+                curveTo(20f, 16f, 16.6f, 20.4f, 12f, 22f)
+                curveTo(7.4f, 20.4f, 4f, 16f, 4f, 11f)
+                lineTo(4f, 5.5f)
+                close()
+            }
+        }
+    }
+
+    val Download: ImageVector by lazy {
+        icon("Download") {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(11f, 3f); lineTo(13f, 3f); lineTo(13f, 12.2f)
+                lineTo(16.6f, 8.6f); lineTo(18f, 10f); lineTo(12f, 16f)
+                lineTo(6f, 10f); lineTo(7.4f, 8.6f); lineTo(11f, 12.2f)
+                close()
+            }
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 2f, strokeLineCap = StrokeCap.Round) {
+                moveTo(4f, 20f); horizontalLineTo(20f)
+            }
+        }
+    }
+
+    val Schedule: ImageVector by lazy {
+        icon("Schedule") {
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 2f) {
+                circleStroke(12f, 12f, 9f)
+            }
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 2f, strokeLineCap = StrokeCap.Round) {
+                moveTo(12f, 7f); lineTo(12f, 12f); lineTo(16f, 14f)
+            }
+        }
+    }
+
+    val Undo: ImageVector by lazy {
+        icon("Undo") {
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 2f, strokeLineCap = StrokeCap.Round) {
+                moveTo(5f, 9f); lineTo(13f, 9f)
+                curveTo(16.9f, 9f, 20f, 12.1f, 20f, 16f)
+                curveTo(20f, 18f, 19.2f, 19.8f, 18f, 21f)
+            }
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(8f, 5f); lineTo(4f, 9f); lineTo(8f, 13f); lineTo(8f, 10f)
+                lineTo(4f, 10f); lineTo(4f, 8f); lineTo(8f, 8f)
+                close()
+            }
+        }
+    }
+
+    val Edit: ImageVector by lazy {
+        icon("Edit") {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(3f, 17.2f); lineTo(3f, 21f); lineTo(6.8f, 21f)
+                lineTo(17.8f, 10f); lineTo(14f, 6.2f)
+                close()
+                moveTo(19.7f, 8.1f)
+                curveTo(20.1f, 7.7f, 20.1f, 7.1f, 19.7f, 6.7f)
+                lineTo(17.3f, 4.3f)
+                curveTo(16.9f, 3.9f, 16.3f, 3.9f, 15.9f, 4.3f)
+                lineTo(14.1f, 6.1f); lineTo(17.9f, 9.9f)
+                close()
+            }
+        }
+    }
+
+    val Autorenew: ImageVector by lazy {
+        icon("Autorenew") {
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 2f, strokeLineCap = StrokeCap.Round) {
+                moveTo(5.2f, 12f)
+                curveTo(5.2f, 8.2f, 8.2f, 5.2f, 12f, 5.2f)
+                curveTo(13.8f, 5.2f, 15.4f, 5.9f, 16.6f, 7.1f)
+                moveTo(18.8f, 12f)
+                curveTo(18.8f, 15.8f, 15.8f, 18.8f, 12f, 18.8f)
+                curveTo(10.2f, 18.8f, 8.6f, 18.1f, 7.4f, 16.9f)
+            }
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(11.2f, 2.6f); lineTo(15.2f, 5f); lineTo(11.2f, 7.4f)
+                close()
+                moveTo(12.8f, 21.4f); lineTo(8.8f, 19f); lineTo(12.8f, 16.6f)
+                close()
+            }
+        }
+    }
+
+    val Inbox: ImageVector by lazy {
+        icon("Inbox") {
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 2f, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(3.5f, 5f); lineTo(20.5f, 5f); lineTo(20.5f, 19f); lineTo(3.5f, 19f)
+                close()
+            }
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 2f, strokeLineCap = StrokeCap.Round) {
+                moveTo(3.5f, 12.5f); lineTo(8.5f, 12.5f)
+                lineTo(10f, 15f); lineTo(14f, 15f); lineTo(15.5f, 12.5f)
+                lineTo(20.5f, 12.5f)
+            }
+        }
+    }
+
+    val Forum: ImageVector by lazy {
+        icon("Forum") {
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 2f, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(3.5f, 5f); lineTo(15.5f, 5f); lineTo(15.5f, 14f); lineTo(8f, 14f)
+                lineTo(5f, 17f); lineTo(5f, 14f); lineTo(3.5f, 14f)
+                close()
+            }
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 2f, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(17.5f, 8f); lineTo(20.5f, 8f); lineTo(20.5f, 19f); lineTo(19f, 19f)
+                lineTo(19f, 21.5f); lineTo(16f, 19f); lineTo(11f, 19f); lineTo(11f, 17f)
+            }
+        }
+    }
+
+    val AccountCircle: ImageVector by lazy {
+        icon("AccountCircle") {
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 2f) {
+                circleStroke(12f, 12f, 9f)
+            }
+            path(fill = SolidColor(Color.Black)) {
+                circle(12f, 9.5f, 3.2f)
+                moveTo(6.6f, 18.2f)
+                curveTo(7.4f, 15.6f, 9.4f, 14.4f, 12f, 14.4f)
+                curveTo(14.6f, 14.4f, 16.6f, 15.6f, 17.4f, 18.2f)
+                close()
+            }
+        }
+    }
+
+    val ArrowUpward: ImageVector by lazy {
+        icon("ArrowUpward") {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(11f, 20f); lineTo(13f, 20f); lineTo(13f, 8.4f)
+                lineTo(17f, 12.4f); lineTo(18.4f, 11f); lineTo(12f, 4.6f)
+                lineTo(5.6f, 11f); lineTo(7f, 12.4f); lineTo(11f, 8.4f)
+                close()
+            }
+        }
+    }
+}
+
+private inline fun icon(name: String, crossinline block: ImageVector.Builder.() -> Unit): ImageVector =
+    ImageVector.Builder(
+        name = name,
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).apply(block).build()
+
+private fun androidx.compose.ui.graphics.vector.PathBuilder.circle(cx: Float, cy: Float, r: Float) {
+    moveTo(cx - r, cy)
+    arcToRelative(r, r, 0f, isMoreThanHalf = true, isPositiveArc = true, dx1 = 2 * r, dy1 = 0f)
+    arcToRelative(r, r, 0f, isMoreThanHalf = true, isPositiveArc = true, dx1 = -2 * r, dy1 = 0f)
+    close()
+}
+
+private fun androidx.compose.ui.graphics.vector.PathBuilder.circleStroke(cx: Float, cy: Float, r: Float) {
+    moveTo(cx - r, cy)
+    arcToRelative(r, r, 0f, isMoreThanHalf = true, isPositiveArc = true, dx1 = 2 * r, dy1 = 0f)
+    arcToRelative(r, r, 0f, isMoreThanHalf = true, isPositiveArc = true, dx1 = -2 * r, dy1 = 0f)
 }

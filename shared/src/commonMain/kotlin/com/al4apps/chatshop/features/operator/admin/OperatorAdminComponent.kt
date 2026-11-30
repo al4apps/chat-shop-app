@@ -1,40 +1,18 @@
 package com.al4apps.chatshop.features.operator.admin
 
-import com.al4apps.chatshop.features.operator.admin.model.OperatorAdminState
-import com.al4apps.chatshop.features.operator.admin.model.OperatorAdminTab
-import kotlinx.coroutines.flow.StateFlow
+import com.al4apps.chatshop.features.operator.admin.user.OperatorAdminUserComponent
+import com.arkivanov.decompose.router.stack.ChildStack
+import com.arkivanov.decompose.value.Value
 
+/** Админ-панель: табы и карточка пользователя поверх них. */
 interface OperatorAdminComponent {
 
-    val state: StateFlow<OperatorAdminState>
+    val stack: Value<ChildStack<*, Child>>
 
-    fun onBack()
+    sealed interface Child {
 
-    fun onTabSelected(tab: OperatorAdminTab)
+        class Tabs(val component: OperatorAdminTabsComponent) : Child
 
-    fun onSearchQueryChange(query: String)
-
-    fun onAddPhoneChange(value: String)
-
-    fun onAddOperator()
-
-    fun onDemoteClick(operatorId: String)
-
-    fun onUserClick(userId: String)
-
-    fun onBlockClick(userId: String)
-
-    fun onBlockReasonChange(value: String)
-
-    fun onBlockConfirm()
-
-    fun onBlockDismiss()
-
-    fun onUnblockClick(userId: String)
-
-    fun onCleanupClick()
-
-    fun onConfirmAction()
-
-    fun onDismissConfirmation()
+        class User(val component: OperatorAdminUserComponent) : Child
+    }
 }

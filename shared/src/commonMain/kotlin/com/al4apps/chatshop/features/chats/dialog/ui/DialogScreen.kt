@@ -57,6 +57,7 @@ import com.al4apps.chatshop.core.design.widgets.AppTopBar
 import com.al4apps.chatshop.core.design.widgets.MessageInputBar
 import com.al4apps.chatshop.core.design.widgets.StatusBadge
 import com.al4apps.chatshop.core.design.widgets.SystemEventCard
+import com.al4apps.chatshop.core.permissions.rememberRecordAudioPermission
 import com.al4apps.chatshop.core.ui.resolve
 import com.al4apps.chatshop.core.util.formatSeconds
 import com.al4apps.chatshop.features.chats.dialog.DialogComponent
@@ -71,6 +72,9 @@ fun DialogScreen(
 ) {
     val uiState by component.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
+    val recordPermission = rememberRecordAudioPermission { granted ->
+        if (granted) component.onRecordStart()
+    }
 
     // Новое сообщение (index 0 при reverseLayout) — прокрутка к низу ленты.
     LaunchedEffect(uiState.items.firstOrNull()?.localId) {
@@ -129,7 +133,7 @@ fun DialogScreen(
                     canRecord = uiState.canRecord,
                     isRecording = uiState.isRecording,
                     recordingSeconds = uiState.recordingSeconds,
-                    onRecordStart = component::onRecordStart,
+                    onRecordStart = { recordPermission.request() },
                     onRecordStop = component::onRecordStop,
                     onRecordCancel = component::onRecordCancel,
                     modifier = Modifier.imePadding(),

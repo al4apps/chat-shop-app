@@ -2,18 +2,8 @@ package com.al4apps.chatshop.features.operator.home.model
 
 import kotlinx.serialization.Serializable
 
-/** Вкладки операторского home. */
-@Serializable
-enum class OperatorTab {
-    QUEUE,
-    MINE,
-    HISTORY,
-}
-
-/** Логическое состояние операторского home. */
+/** Логическое состояние home: выбранная нижняя вкладка. */
 @Serializable
 data class OperatorHomeVmState(
-    val selectedTab: OperatorTab = OperatorTab.QUEUE,
-    val searchQuery: String = "",
-    val blockedOnly: Boolean = false,
+    val selectedTab: OperatorHomeTab = OperatorHomeTab.QUEUE,
 )

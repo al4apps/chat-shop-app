@@ -255,6 +255,14 @@ iOS bundle id `com.al4apps.chatshop.ChatShop`.
 
 - `:operatorApp` (Android, `com.al4apps.chatshop.operator`) на общем `:shared`.
 - Роль → `RolePermissions`; `ADMIN` работает оператором и открывает админку.
+- Навигация: нижние табы «Очередь / Мои / Профиль»; home — shell с `childStack`
+  (`OperatorQueueComponent`, `OperatorMineComponent`, `OperatorProfileComponent`).
+- «Мои» — пейджер из двух независимых списков («В работе», «История»); история грузится
+  при первом открытии страницы.
+- Очередь: поиск под топбаром, фильтр `blocked` в модальном листе, взятие тапом по карточке.
+- Диалог: карточка заказа с одной primary-кнопкой, единое меню действий в FAB «…» над полем
+  ввода; оверлеи описаны `sealed OperatorDialogOverlay` (одновременно открыт один).
+- Админка — shell со стеком «табы → карточка пользователя»; действия в `⋮`, добавление в листе.
 - Очередь/«Мои»/история — серверные страницы; детали и лента — SQLDelight.
 - Прямой APK, проверка `GET /app/version` до входа; iOS-сборки оператора нет.
 - Realtime, transfer, серверные read/unread — после MVP (`DEBT.md`, `BACKLOG.md`).

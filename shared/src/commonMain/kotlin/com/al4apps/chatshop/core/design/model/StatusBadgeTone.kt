@@ -4,5 +4,8 @@ package com.al4apps.chatshop.core.design.model
 enum class StatusBadgeTone {
     ACCENT,
     NEUTRAL,
+    WARNING,
+    SUCCESS,
+    INFO,
     ERROR,
 }
