@@ -13,6 +13,7 @@ import com.al4apps.chatshop.features.chats.dialog.ui.DialogScreen
 import com.al4apps.chatshop.features.chats.firstorder.ui.FirstOrderScreen
 import com.al4apps.chatshop.features.chats.list.ui.ChatListScreen
 import com.al4apps.chatshop.features.home.HomeComponent
+import com.al4apps.chatshop.features.profile.ui.ProfileScreen
 import com.arkivanov.decompose.extensions.compose.stack.Children
 
 @Composable
@@ -30,6 +31,7 @@ fun HomeContent(
                 is HomeComponent.Child.ChatList -> ChatListScreen(instance.component)
                 is HomeComponent.Child.FirstOrder -> FirstOrderScreen(instance.component)
                 is HomeComponent.Child.Dialog -> DialogScreen(instance.component)
+                is HomeComponent.Child.Profile -> ProfileScreen(instance.component)
             }
         }
     }

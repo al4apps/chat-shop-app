@@ -20,16 +20,14 @@ import chatshop.shared.generated.resources.Res
 import chatshop.shared.generated.resources.dialog_actions
 import chatshop.shared.generated.resources.dialog_input_placeholder
 import chatshop.shared.generated.resources.dialog_record
-import chatshop.shared.generated.resources.dialog_record_cancel
-import chatshop.shared.generated.resources.dialog_record_stop
 import chatshop.shared.generated.resources.dialog_send
 import com.al4apps.chatshop.core.design.icons.AppIcons
 import com.al4apps.chatshop.core.design.theme.AppTheme
 import com.al4apps.chatshop.core.design.widgets.AppFab
 import com.al4apps.chatshop.core.design.widgets.AppIconButton
 import com.al4apps.chatshop.core.design.widgets.AppMessageComposer
+import com.al4apps.chatshop.core.design.widgets.AppRecordingBar
 import com.al4apps.chatshop.core.design.widgets.AppTextButton
-import com.al4apps.chatshop.core.util.formatSeconds
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -54,7 +52,7 @@ fun OperatorComposer(
     modifier: Modifier = Modifier,
 ) {
     if (isRecording) {
-        RecordingBar(
+        AppRecordingBar(
             seconds = recordingSeconds,
             onCancel = onRecordCancel,
             onStop = onRecordStop,
@@ -130,52 +128,6 @@ private fun CircleAction(
             onClick = onClick,
             enabled = enabled,
             tint = if (enabled) AppTheme.colors.onAccent else AppTheme.colors.disabledContent,
-        )
-    }
-}
-
-@Composable
-private fun RecordingBar(
-    seconds: Int,
-    onCancel: () -> Unit,
-    onStop: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(AppTheme.colors.background)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        AppIconButton(
-            icon = AppIcons.Close,
-            contentDescription = stringResource(Res.string.dialog_record_cancel),
-            onClick = onCancel,
-            tint = AppTheme.colors.textSecondary,
-        )
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(10.dp)
-                    .background(AppTheme.colors.error, CircleShape),
-            )
-            Text(
-                text = formatSeconds(seconds),
-                style = AppTheme.typography.body,
-                color = AppTheme.colors.textPrimary,
-            )
-        }
-        AppIconButton(
-            icon = AppIcons.Send,
-            contentDescription = stringResource(Res.string.dialog_record_stop),
-            onClick = onStop,
-            tint = AppTheme.colors.accent,
         )
     }
 }

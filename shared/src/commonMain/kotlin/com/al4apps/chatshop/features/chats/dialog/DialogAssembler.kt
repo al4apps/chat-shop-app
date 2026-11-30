@@ -1,8 +1,7 @@
 package com.al4apps.chatshop.features.chats.dialog
 
 import chatshop.shared.generated.resources.Res
-import chatshop.shared.generated.resources.dialog_title
-import chatshop.shared.generated.resources.order_number
+import chatshop.shared.generated.resources.dialog_title_default
 import com.al4apps.chatshop.core.media.AudioPlaybackState
 import com.al4apps.chatshop.core.media.VoiceRecordingState
 import com.al4apps.chatshop.core.ui.UiText
@@ -21,6 +20,7 @@ import com.al4apps.chatshop.features.chats.domain.model.MessageType
 import com.al4apps.chatshop.features.chats.domain.model.OrderStatus
 import com.al4apps.chatshop.features.chats.domain.model.SendState
 import com.al4apps.chatshop.features.chats.domain.model.SenderRole
+import com.al4apps.chatshop.features.chats.ui.displayTitle
 import com.al4apps.chatshop.features.chats.ui.toBadgeTone
 import com.al4apps.chatshop.features.chats.ui.toUiText
 import kotlinx.collections.immutable.toImmutableList
@@ -60,7 +60,7 @@ class DialogAssembler(
         }
 
         return DialogUiState(
-            title = dialog.toTitle(),
+            title = dialog?.displayTitle() ?: UiText(Res.string.dialog_title_default),
             orderSummary = dialog.toOrderSummary(),
             items = items
                 .map { item ->
@@ -81,18 +81,6 @@ class DialogAssembler(
             isRecording = recording.isRecording,
             recordingSeconds = recording.seconds,
         )
-    }
-
-    private fun Dialog?.toTitle(): UiText {
-        val dialog = this
-        val displayOrderNo = dialog?.orderNo?.takeIf { it > 0 }
-        return when {
-            displayOrderNo != null -> UiText(Res.string.order_number, displayOrderNo.toString())
-            else -> dialog?.orderDescription
-                ?.takeIf { it.isNotBlank() }
-                ?.let { UiText(it) }
-                ?: UiText(Res.string.dialog_title)
-        }
     }
 
     private fun Dialog?.toOrderSummary(): OrderSummaryUiState? {

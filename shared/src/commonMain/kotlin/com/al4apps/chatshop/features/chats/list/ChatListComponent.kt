@@ -11,4 +11,7 @@ interface ChatListComponent {
     fun onDialogClick(dialogId: String)
 
     fun onNewDialogClick()
+
+    /** Открыть профиль клиента. */
+    fun onProfileClick()
 }

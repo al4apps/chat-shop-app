@@ -118,7 +118,7 @@ iOS bundle id `com.al4apps.chatshop.ChatShop`.
   (AppPreferences), `media` (ImagePicker, AudioRecorder, AudioPlayer, сжатие, FileStore),
   `util` (Money, форматирование времени), `platform`, `coroutines`.
 - `features/` — `onboarding`, `auth` (phone, code, data, domain), `home`,
-  `chats` (`list`, `dialog`, `firstorder`, `data`, `domain`, `data/test`), `example`
+  `chats` (`list`, `dialog`, `firstorder`, `data`, `domain`, `data/test`), `profile`, `example`
   (dev-витрина дизайн-системы без входа из прод-UI), `operator` (root, home, admin,
   domain: Permission/RolePermissions).
 - `services/` — `sync`, `outbox`, `files`, `testmode`.
@@ -250,6 +250,20 @@ iOS bundle id `com.al4apps.chatshop.ChatShop`.
 - [`openapi.yaml`](../../../back/ChatShop/src/main/resources/openapi/documentation.yaml) — OpenAPI-контракт ChatShop API. В репозитории бэкенда.
 - [`API_CHANGELOG.md`](../../../back/ChatShop/API_CHANGELOG.md) — изменения контракта (что поменялось и что делать клиенту). В репозитории бэкенда.
 - [`DEBT.md`](DEBT.md) — реестр технического долга.
+
+### Клиентское приложение
+
+- Home — стек `Bootstrap → ChatList | FirstOrder | Dialog(id) | Profile`; в шапке списка
+  кнопка-аватар открывает профиль, новый заказ — плавающей кнопкой `+` (FAB).
+- Профиль: имя (правится через `PATCH /me`), телефон, роль, выход с подтверждением.
+  Секции «Заказов», «Документы» и «Удалить аккаунт» появятся сами, когда `/me` начнёт
+  отдавать `ordersCount`, `legal` и `canDeleteAccount`; до этого они не рендерятся.
+- Заголовок диалога и строки списка используют одно правило (`DialogTitle`):
+  «Заказ №N» → описание заказа → «Диалог»; локальная нумерация не применяется.
+- Ввод сообщения — общий `AppMessageComposer`: вложение внутри поля, микрофон/отправка
+  отдельной кнопкой справа; запись — `AppRecordingBar`.
+- Ожидается от бэкенда (отдельное изменение): счётчик заказов, ссылки на политику и
+  соглашение, `DELETE /me` и веб-ссылка на удаление аккаунта для Google Play.
 
 ### Операторское приложение
 

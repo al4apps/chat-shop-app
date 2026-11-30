@@ -1,6 +1,7 @@
 package com.al4apps.chatshop
 
 import chatshop.shared.generated.resources.Res
+import chatshop.shared.generated.resources.dialog_title_default
 import chatshop.shared.generated.resources.order_number
 import com.al4apps.chatshop.core.design.model.StatusBadgeTone
 import com.al4apps.chatshop.core.ui.UiText
@@ -30,7 +31,7 @@ class ChatListAssemblerTest {
     }
 
     @Test
-    fun orderWithoutDescriptionAndNumberFallsBackToCreationOrder() {
+    fun dialogWithoutOrderAndDescriptionUsesNeutralTitle() {
         val item = ChatListAssembler()
             .assemble(
                 listOf(
@@ -45,10 +46,36 @@ class ChatListAssemblerTest {
             .items
             .single()
 
-        assertEquals(UiText(Res.string.order_number, "1"), item.title)
+        assertEquals(UiText(Res.string.dialog_title_default), item.title)
         assertNull(item.subtitle)
         assertNull(item.amount)
         assertEquals(StatusBadgeTone.ACCENT, item.statusTone)
+    }
+
+    @Test
+    fun dialogWithoutOrderUsesDescriptionAsTitleWithoutSubtitle() {
+        val item = ChatListAssembler()
+            .assemble(
+                listOf(
+                    dialog(
+                        orderStatus = null,
+                        orderNo = 0,
+                        orderDescription = "Нужны колодки",
+                    ),
+                ),
+            )
+            .items
+            .single()
+
+        assertEquals(UiText("Нужны колодки"), item.title)
+        assertNull(item.subtitle)
+    }
+
+    @Test
+    fun profileLabelIsPassedThrough() {
+        val state = ChatListAssembler().assemble(emptyList(), profileLabel = "Далер")
+
+        assertEquals("Далер", state.profileLabel)
     }
 
     private fun dialog(

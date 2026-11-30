@@ -26,6 +26,7 @@ class DefaultFirstOrderComponent(
     audioRecorder: AudioRecorder,
     private val onOrderStarted: (dialogId: String) -> Unit,
     private val onBack: (() -> Unit)? = null,
+    private val onProfileSelected: () -> Unit,
     private val assembler: FirstOrderAssembler = FirstOrderAssembler(),
 ) : FirstOrderComponent, ComponentContext by componentContext {
 
@@ -59,6 +60,10 @@ class DefaultFirstOrderComponent(
                 assembler.assemble(vmState, recording, recordingController.isAvailable)
             }.collect { mutableUiState.value = it }
         }
+    }
+
+    override fun onProfileClick() {
+        onProfileSelected()
     }
 
     override fun onInputChange(text: String) {

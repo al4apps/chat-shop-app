@@ -106,6 +106,8 @@ class DefaultRootComponent(
                 imagePicker = imagePicker,
                 audioRecorder = audioRecorder,
                 audioPlayer = audioPlayer,
+                sessionManager = sessionManager,
+                authInteractor = authInteractor,
             ),
         )
 

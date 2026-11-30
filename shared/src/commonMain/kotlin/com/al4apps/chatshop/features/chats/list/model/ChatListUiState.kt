@@ -7,4 +7,6 @@ import kotlinx.collections.immutable.ImmutableList
 data class ChatListUiState(
     val items: ImmutableList<ChatListItemUiState>,
     val isEmpty: Boolean,
+    /** Имя или телефон для кнопки профиля в шапке; null — показывается иконка. */
+    val profileLabel: String? = null,
 )

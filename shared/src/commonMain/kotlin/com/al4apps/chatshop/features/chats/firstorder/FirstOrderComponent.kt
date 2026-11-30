@@ -20,6 +20,9 @@ interface FirstOrderComponent {
 
     fun onBackClick()
 
+    /** Открыть профиль клиента. */
+    fun onProfileClick()
+
     /** Начать запись голосового. */
     fun onRecordStart()
 

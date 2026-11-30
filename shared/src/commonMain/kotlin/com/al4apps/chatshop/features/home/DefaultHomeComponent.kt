@@ -2,13 +2,16 @@ package com.al4apps.chatshop.features.home
 
 import com.al4apps.chatshop.core.arch.CoroutineFeature
 import com.al4apps.chatshop.core.media.AudioPlayer
+import com.al4apps.chatshop.core.session.SessionManager
 import com.al4apps.chatshop.core.media.AudioRecorder
 import com.al4apps.chatshop.core.media.ImagePicker
 import com.al4apps.chatshop.features.chats.dialog.DefaultDialogComponent
 import com.al4apps.chatshop.features.chats.domain.ChatsInteractor
 import com.al4apps.chatshop.features.chats.domain.MessagesInteractor
 import com.al4apps.chatshop.features.chats.firstorder.DefaultFirstOrderComponent
+import com.al4apps.chatshop.features.auth.domain.AuthInteractor
 import com.al4apps.chatshop.features.chats.list.DefaultChatListComponent
+import com.al4apps.chatshop.features.profile.DefaultProfileComponent
 import com.al4apps.chatshop.services.sync.SyncService
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.ChildStack
@@ -30,6 +33,8 @@ class DefaultHomeComponent(
     private val imagePicker: ImagePicker,
     private val audioRecorder: AudioRecorder,
     private val audioPlayer: AudioPlayer,
+    private val sessionManager: SessionManager,
+    private val authInteractor: AuthInteractor,
 ) : HomeComponent, ComponentContext by componentContext {
 
     private val navigation = StackNavigation<Config>()
@@ -70,8 +75,10 @@ class DefaultHomeComponent(
             DefaultChatListComponent(
                 componentContext = context,
                 chatsInteractor = chatsInteractor,
+                sessionManager = sessionManager,
                 onDialogSelected = { dialogId -> navigation.pushNew(Config.Dialog(dialogId)) },
                 onNewOrder = { navigation.pushNew(Config.NewOrder) },
+                onProfileSelected = { navigation.pushNew(Config.Profile) },
             ),
         )
 
@@ -85,6 +92,7 @@ class DefaultHomeComponent(
                 onOrderStarted = { dialogId ->
                     navigation.replaceAll(Config.ChatList, Config.Dialog(dialogId))
                 },
+                onProfileSelected = { navigation.pushNew(Config.Profile) },
             ),
         )
 
@@ -100,6 +108,16 @@ class DefaultHomeComponent(
                     navigation.replaceCurrent(Config.Dialog(dialogId))
                 },
                 onBack = navigation::pop,
+                onProfileSelected = { navigation.pushNew(Config.Profile) },
+            ),
+        )
+
+        Config.Profile -> HomeComponent.Child.Profile(
+            DefaultProfileComponent(
+                componentContext = context,
+                sessionManager = sessionManager,
+                authInteractor = authInteractor,
+                onBackClick = navigation::pop,
             ),
         )
 
@@ -136,5 +154,8 @@ class DefaultHomeComponent(
 
         @Serializable
         data class Dialog(val dialogId: String) : Config
+
+        @Serializable
+        data object Profile : Config
     }
 }

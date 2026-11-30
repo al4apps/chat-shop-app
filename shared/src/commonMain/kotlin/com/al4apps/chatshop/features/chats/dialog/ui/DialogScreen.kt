@@ -36,6 +36,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import okio.Path.Companion.toPath
 import chatshop.shared.generated.resources.Res
+import chatshop.shared.generated.resources.dialog_input_placeholder
+import chatshop.shared.generated.resources.dialog_record
+import chatshop.shared.generated.resources.dialog_send
 import chatshop.shared.generated.resources.message_failed
 import chatshop.shared.generated.resources.message_image_deleted
 import chatshop.shared.generated.resources.message_sending
@@ -53,8 +56,11 @@ import chatshop.shared.generated.resources.order_processing_hint
 import com.al4apps.chatshop.core.design.icons.AppIcons
 import com.al4apps.chatshop.core.design.model.StatusBadgeTone
 import com.al4apps.chatshop.core.design.theme.AppTheme
+import com.al4apps.chatshop.core.design.widgets.AppComposerButton
+import com.al4apps.chatshop.core.design.widgets.AppIconButton
+import com.al4apps.chatshop.core.design.widgets.AppMessageComposer
+import com.al4apps.chatshop.core.design.widgets.AppRecordingBar
 import com.al4apps.chatshop.core.design.widgets.AppTopBar
-import com.al4apps.chatshop.core.design.widgets.MessageInputBar
 import com.al4apps.chatshop.core.design.widgets.StatusBadge
 import com.al4apps.chatshop.core.design.widgets.SystemEventCard
 import com.al4apps.chatshop.core.permissions.rememberRecordAudioPermission
@@ -123,19 +129,43 @@ fun DialogScreen(
             }
             if (uiState.isInputBlocked) {
                 ClosedFooter()
+            } else if (uiState.isRecording) {
+                AppRecordingBar(
+                    seconds = uiState.recordingSeconds,
+                    onCancel = component::onRecordCancel,
+                    onStop = component::onRecordStop,
+                    modifier = Modifier.imePadding(),
+                )
             } else {
-                MessageInputBar(
+                val showMic = uiState.canRecord && uiState.inputText.isBlank()
+                AppMessageComposer(
                     text = uiState.inputText,
-                    isSendEnabled = uiState.isSendEnabled,
                     onTextChange = component::onInputChange,
-                    onSendClick = component::onSendClick,
-                    onAttachClick = component::onAttachClick,
-                    canRecord = uiState.canRecord,
-                    isRecording = uiState.isRecording,
-                    recordingSeconds = uiState.recordingSeconds,
-                    onRecordStart = { recordPermission.request() },
-                    onRecordStop = component::onRecordStop,
-                    onRecordCancel = component::onRecordCancel,
+                    placeholder = stringResource(Res.string.dialog_input_placeholder),
+                    leading = {
+                        AppIconButton(
+                            icon = AppIcons.Attach,
+                            contentDescription = null,
+                            onClick = component::onAttachClick,
+                            tint = AppTheme.colors.textSecondary,
+                        )
+                    },
+                    trailing = {
+                        if (showMic) {
+                            AppComposerButton(
+                                icon = AppIcons.Mic,
+                                contentDescription = stringResource(Res.string.dialog_record),
+                                onClick = { recordPermission.request() },
+                            )
+                        } else {
+                            AppComposerButton(
+                                icon = AppIcons.Send,
+                                contentDescription = stringResource(Res.string.dialog_send),
+                                onClick = component::onSendClick,
+                                enabled = uiState.isSendEnabled,
+                            )
+                        }
+                    },
                     modifier = Modifier.imePadding(),
                 )
             }
