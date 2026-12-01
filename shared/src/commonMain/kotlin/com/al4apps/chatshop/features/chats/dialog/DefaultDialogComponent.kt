@@ -136,6 +136,10 @@ class DefaultDialogComponent(
         recordingController.cancel()
     }
 
+    override fun onVoiceSpeedClick() {
+        audioPlayer.cycleSpeed()
+    }
+
     override fun onVoiceClick(fileId: String, path: String, durationSec: Int) {
         audioPlayer.toggle(fileId, path, durationSec)
     }

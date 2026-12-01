@@ -44,6 +44,7 @@ fun OperatorComposer(
     canRecord: Boolean,
     isRecording: Boolean,
     recordingSeconds: Int,
+    recordingLevels: List<Float>,
     onRecordStart: () -> Unit,
     onRecordStop: () -> Unit,
     onRecordCancel: () -> Unit,
@@ -54,6 +55,7 @@ fun OperatorComposer(
     if (isRecording) {
         AppRecordingBar(
             seconds = recordingSeconds,
+            levels = recordingLevels,
             onCancel = onRecordCancel,
             onStop = onRecordStop,
             modifier = modifier,

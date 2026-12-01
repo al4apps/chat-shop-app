@@ -24,6 +24,9 @@ interface DialogComponent {
     /** Отменить запись без отправки. */
     fun onRecordCancel()
 
+    /** Переключить скорость текущего голосового 1.0× → 1.5× → 2.0×. */
+    fun onVoiceSpeedClick()
+
     /** Воспроизвести/поставить на паузу голосовое. */
     fun onVoiceClick(fileId: String, path: String, durationSec: Int)
 

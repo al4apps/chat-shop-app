@@ -62,6 +62,7 @@ class IosAudioRecorder : AudioRecorder {
             return@withContext false
         }
 
+        created.meteringEnabled = true
         if (!created.prepareToRecord() || !created.record()) {
             created.deleteRecording()
             removeFile(path)
@@ -96,6 +97,13 @@ class IosAudioRecorder : AudioRecorder {
             mime = "audio/mp4",
             durationSec = durationSec.coerceIn(1, VOICE_MAX_SECONDS),
         )
+    }
+
+    override fun currentAmplitude(): Float {
+        val active = recorder ?: return 0f
+        active.updateMeters()
+        val db = active.averagePowerForChannel(0u)
+        return ((db + 60f) / 60f).coerceIn(0f, 1f)
     }
 
     override fun cancel() {
@@ -134,6 +142,6 @@ class IosAudioRecorder : AudioRecorder {
     private companion object {
         const val SAMPLE_RATE = 44_100.0
         const val CHANNELS = 1L
-        const val BITRATE = 96_000L
+        const val BITRATE = 48_000L
     }
 }

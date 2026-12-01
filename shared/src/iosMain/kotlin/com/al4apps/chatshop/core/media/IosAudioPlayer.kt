@@ -41,15 +41,28 @@ class IosAudioPlayer : AudioPlayer {
         mutableState.value = AudioPlaybackState()
     }
 
+    override fun cycleSpeed(): Float {
+        val next = nextPlaybackSpeed(mutableState.value.speed)
+        mutableState.value = mutableState.value.copy(speed = next)
+        player?.let { active ->
+            active.enableRate = true
+            active.rate = next
+        }
+        return next
+    }
+
     private fun startNew(id: String, filePath: String) {
+        val speed = mutableState.value.speed
         stop()
         IosAudioSession.configurePlayback()
         val url = NSURL.fileURLWithPath(filePath)
         val created = AVAudioPlayer(contentsOfURL = url, error = null)
-        val prepared = created.prepareToPlay() && created.play()
-        if (!prepared) return
+        created.prepareToPlay()
+        created.enableRate = true
+        created.rate = speed
+        if (!created.play()) return
         player = created
-        mutableState.value = AudioPlaybackState(playingId = id, isPlaying = true, positionSec = 0)
+        mutableState.value = AudioPlaybackState(playingId = id, isPlaying = true, positionMs = 0, speed = speed)
         startTicker()
     }
 
@@ -74,9 +87,9 @@ class IosAudioPlayer : AudioPlayer {
                     stop()
                     break
                 }
-                val positionSec = activePlayer?.currentTime?.toInt() ?: 0
-                mutableState.value = mutableState.value.copy(positionSec = positionSec)
-                delay(500.milliseconds)
+                val positionMs = ((activePlayer?.currentTime ?: 0.0) * 1000).toLong()
+                mutableState.value = mutableState.value.copy(positionMs = positionMs)
+                delay(100.milliseconds)
             }
         }
     }

@@ -21,7 +21,9 @@ data class MessageItemUiState(
     val voicePath: String?,
     val voiceDurationSec: Int,
     val isVoicePlaying: Boolean,
-    val voicePositionSec: Int,
+    val voicePositionMs: Long,
+    /** Скорость текущего воспроизведения (1.0/1.5/2.0). */
+    val voiceSpeed: Float,
     /** Файл удалён на сервере по TTL — показать заглушку. */
     val isFileDeleted: Boolean,
     /** Метка времени `14:05`; числовой формат, не текст интерфейса. */

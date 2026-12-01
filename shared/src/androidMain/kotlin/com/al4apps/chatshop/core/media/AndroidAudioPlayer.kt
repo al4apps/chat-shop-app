@@ -1,6 +1,7 @@
 package com.al4apps.chatshop.core.media
 
 import android.media.MediaPlayer
+import android.media.PlaybackParams
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -35,7 +36,15 @@ class AndroidAudioPlayer : AudioPlayer {
         mutableState.value = AudioPlaybackState()
     }
 
+    override fun cycleSpeed(): Float {
+        val next = nextPlaybackSpeed(mutableState.value.speed)
+        mutableState.value = mutableState.value.copy(speed = next)
+        applySpeed(next)
+        return next
+    }
+
     private fun startNew(id: String, filePath: String) {
+        val speed = mutableState.value.speed
         stop()
         val created = runCatching {
             MediaPlayer().apply {
@@ -44,8 +53,6 @@ class AndroidAudioPlayer : AudioPlayer {
             }
         }.getOrNull() ?: return
 
-        // Слушатели навешиваются до start() и с явным параметром плеера: неквалифицированный
-        // stop() внутри лямбды резолвился бы в MediaPlayer.stop() (shadowing receiver из apply).
         created.setOnCompletionListener { ended -> onPlaybackEnded(ended) }
         created.setOnErrorListener { failed, _, _ ->
             onPlaybackEnded(failed)
@@ -57,18 +64,25 @@ class AndroidAudioPlayer : AudioPlayer {
             return
         }
         player = created
-        mutableState.value = AudioPlaybackState(playingId = id, isPlaying = true, positionSec = 0)
+        mutableState.value = AudioPlaybackState(playingId = id, isPlaying = true, positionMs = 0, speed = speed)
+        applySpeed(speed)
         startTicker()
     }
 
-    /** Завершение или ошибка плеера: сброс состояния и освобождение без повторного stop(). */
+    /** Скорость применяется после старта: до prepare() PlaybackParams не принимаются. */
+    private fun applySpeed(speed: Float) {
+        runCatching {
+            player?.playbackParams = PlaybackParams().setSpeed(speed)
+        }
+    }
+
     private fun onPlaybackEnded(ended: MediaPlayer) {
         if (player !== ended) return
         player = null
         tickerJob?.cancel()
         tickerJob = null
         runCatching { ended.release() }
-        mutableState.value = AudioPlaybackState()
+        mutableState.value = AudioPlaybackState(speed = mutableState.value.speed)
     }
 
     private fun pause() {
@@ -80,7 +94,9 @@ class AndroidAudioPlayer : AudioPlayer {
 
     private fun resume() {
         runCatching { player?.start() }
+        val speed = mutableState.value.speed
         mutableState.value = mutableState.value.copy(isPlaying = true)
+        applySpeed(speed)
         startTicker()
     }
 
@@ -97,10 +113,14 @@ class AndroidAudioPlayer : AudioPlayer {
         tickerJob?.cancel()
         tickerJob = scope.launch {
             while (isActive) {
-                val positionSec = (player?.currentPosition ?: 0) / 1000
-                mutableState.value = mutableState.value.copy(positionSec = positionSec)
-                delay(500)
+                val positionMs = (player?.currentPosition ?: 0).toLong()
+                mutableState.value = mutableState.value.copy(positionMs = positionMs)
+                delay(TICK_MS)
             }
         }
+    }
+
+    private companion object {
+        const val TICK_MS = 100L
     }
 }

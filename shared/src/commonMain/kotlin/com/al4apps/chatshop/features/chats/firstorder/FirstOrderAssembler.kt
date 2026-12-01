@@ -1,6 +1,7 @@
 package com.al4apps.chatshop.features.chats.firstorder
 
 import com.al4apps.chatshop.core.media.VoiceRecordingState
+import kotlinx.collections.immutable.toImmutableList
 import com.al4apps.chatshop.features.chats.firstorder.model.FirstOrderUiState
 import com.al4apps.chatshop.features.chats.firstorder.model.FirstOrderVmState
 
@@ -18,5 +19,6 @@ class FirstOrderAssembler {
         canRecord = canRecord,
         isRecording = recording.isRecording,
         recordingSeconds = recording.seconds,
+        recordingLevels = recording.levels.toImmutableList(),
     )
 }

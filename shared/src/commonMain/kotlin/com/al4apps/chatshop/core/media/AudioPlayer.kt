@@ -7,7 +7,10 @@ data class AudioPlaybackState(
     /** Идентификатор играющего файла (file.id); null — ничего не играет. */
     val playingId: String? = null,
     val isPlaying: Boolean = false,
-    val positionSec: Int = 0,
+    /** Позиция в миллисекундах: UI рисует прогресс плавно между обновлениями. */
+    val positionMs: Long = 0,
+    /** Скорость воспроизведения: 1.0, 1.5 или 2.0. */
+    val speed: Float = 1f,
 )
 
 /**
@@ -26,4 +29,11 @@ interface AudioPlayer {
 
     /** Останавливает воспроизведение (например, при уходе с экрана). */
     fun stop()
+
+    /**
+     * Переключает скорость 1.0× → 1.5× → 2.0× → 1.0× и применяет её к текущему треку.
+     *
+     * @return установленная скорость.
+     */
+    fun cycleSpeed(): Float
 }

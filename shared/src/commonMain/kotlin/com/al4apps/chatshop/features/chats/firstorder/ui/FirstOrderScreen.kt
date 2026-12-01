@@ -112,6 +112,7 @@ fun FirstOrderScreen(
         if (uiState.isRecording) {
             AppRecordingBar(
                 seconds = uiState.recordingSeconds,
+                levels = uiState.recordingLevels,
                 onCancel = component::onRecordCancel,
                 onStop = component::onRecordStop,
                 modifier = Modifier.imePadding(),

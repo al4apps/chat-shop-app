@@ -52,9 +52,10 @@ class AndroidAudioRecorder(
             runCatching {
                 val file = File(context.cacheDir, "voice_${System.currentTimeMillis()}.m4a")
                 val mediaRecorder = createRecorder().apply {
-                    setAudioSource(MediaRecorder.AudioSource.MIC)
+                    setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION)
                     setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
                     setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                    setAudioChannels(CHANNELS)
                     setAudioEncodingBitRate(BITRATE)
                     setAudioSamplingRate(SAMPLE_RATE)
                     setOutputFile(file.absolutePath)
@@ -93,6 +94,11 @@ class AndroidAudioRecorder(
         )
     }
 
+    override fun currentAmplitude(): Float {
+        val amplitude = runCatching { recorder?.maxAmplitude ?: 0 }.getOrDefault(0)
+        return kotlin.math.sqrt((amplitude / 32767f).coerceIn(0f, 1f))
+    }
+
     override fun cancel() {
         runCatching { recorder?.stop() }
         recorder?.release()
@@ -124,7 +130,8 @@ class AndroidAudioRecorder(
         }
 
     private companion object {
-        const val BITRATE = 96_000
+        const val BITRATE = 48_000
         const val SAMPLE_RATE = 44_100
+        const val CHANNELS = 1
     }
 }

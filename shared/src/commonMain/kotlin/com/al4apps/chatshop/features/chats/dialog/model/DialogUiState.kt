@@ -25,4 +25,6 @@ data class DialogUiState(
     val canRecord: Boolean,
     val isRecording: Boolean,
     val recordingSeconds: Int,
+    /** Уровни микрофона 0..1 для волны во время записи. */
+    val recordingLevels: ImmutableList<Float>,
 )

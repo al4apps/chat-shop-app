@@ -7,6 +7,7 @@ import platform.AVFAudio.AVAudioSessionCategoryOptionDefaultToSpeaker
 import platform.AVFAudio.AVAudioSessionCategoryPlayAndRecord
 import platform.AVFAudio.AVAudioSessionCategoryPlayback
 import platform.AVFAudio.AVAudioSessionModeDefault
+import platform.AVFAudio.AVAudioSessionModeVoiceChat
 import platform.AVFAudio.setActive
 
 /**
@@ -35,7 +36,7 @@ internal object IosAudioSession {
         val session = AVAudioSession.sharedInstance()
         session.setCategory(
             category = AVAudioSessionCategoryPlayAndRecord,
-            mode = AVAudioSessionModeDefault,
+            mode = AVAudioSessionModeVoiceChat,
             options = AVAudioSessionCategoryOptionDefaultToSpeaker or
                 AVAudioSessionCategoryOptionAllowBluetooth,
             error = null,

@@ -22,7 +22,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,6 +42,7 @@ import com.al4apps.chatshop.core.design.icons.AppIcons
 import com.al4apps.chatshop.core.design.theme.AppTheme
 import com.al4apps.chatshop.core.design.widgets.AppConfirmDialog
 import com.al4apps.chatshop.core.design.widgets.AppTopBar
+import com.al4apps.chatshop.core.design.widgets.ImageViewer
 import com.al4apps.chatshop.core.permissions.rememberRecordAudioPermission
 import com.al4apps.chatshop.core.ui.resolve
 import com.al4apps.chatshop.features.chats.dialog.ui.MessageRow
@@ -54,7 +54,6 @@ import com.al4apps.chatshop.features.operator.dialog.ui.components.OperatorOrder
 import com.al4apps.chatshop.features.operator.dialog.ui.sheets.OperatorActionsSheet
 import com.al4apps.chatshop.features.operator.dialog.ui.sheets.OperatorBlockReasonSheet
 import com.al4apps.chatshop.features.operator.dialog.ui.sheets.OperatorOrderEditorSheet
-import okio.Path.Companion.toPath
 import org.jetbrains.compose.resources.stringResource
 
 /** Операторский диалог: заказ, лента, композер и единое меню действий. */
@@ -163,6 +162,7 @@ fun OperatorDialogScreen(
                         onRetryClick = { component.feed.onRetryClick(item.localId) },
                         onImageClick = component.feed::onImageClick,
                         onVoiceClick = component.feed::onVoiceClick,
+                        onVoiceSpeedClick = component.feed::onVoiceSpeedClick,
                     )
                 }
                 if (state.hasOlder && !state.isClosed) {
@@ -225,6 +225,7 @@ fun OperatorDialogScreen(
                     canRecord = feed.canRecord,
                     isRecording = feed.isRecording,
                     recordingSeconds = feed.recordingSeconds,
+                    recordingLevels = feed.recordingLevels,
                     onRecordStart = { recordPermission.request() },
                     onRecordStop = component.feed::onRecordStop,
                     onRecordCancel = component.feed::onRecordCancel,
@@ -235,20 +236,7 @@ fun OperatorDialogScreen(
         }
 
         feed.fullscreenImagePath?.let { path ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(androidx.compose.ui.graphics.Color.Black)
-                    .clickable(onClick = component.feed::onFullscreenDismiss),
-                contentAlignment = Alignment.Center,
-            ) {
-                coil3.compose.AsyncImage(
-                    model = path.toPath(),
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
+            ImageViewer(path = path, onDismiss = component.feed::onFullscreenDismiss)
         }
     }
 

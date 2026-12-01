@@ -81,6 +81,7 @@ kotlin {
             implementation(libs.kotlinx.datetime)
             implementation(libs.kotlinx.collections.immutable)
             implementation(libs.coil.compose)
+            implementation(libs.zoomimage.compose.coil3)
             implementation(libs.ksafe)
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.contentNegotiation)

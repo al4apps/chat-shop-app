@@ -1,5 +1,8 @@
 package com.al4apps.chatshop.features.chats.dialog.ui
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -9,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -31,7 +36,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import okio.Path.Companion.toPath
@@ -61,6 +68,8 @@ import com.al4apps.chatshop.core.design.widgets.AppIconButton
 import com.al4apps.chatshop.core.design.widgets.AppMessageComposer
 import com.al4apps.chatshop.core.design.widgets.AppRecordingBar
 import com.al4apps.chatshop.core.design.widgets.AppTopBar
+import com.al4apps.chatshop.core.design.widgets.VoiceWaveform
+import com.al4apps.chatshop.core.design.widgets.ImageViewer
 import com.al4apps.chatshop.core.design.widgets.StatusBadge
 import com.al4apps.chatshop.core.design.widgets.SystemEventCard
 import com.al4apps.chatshop.core.permissions.rememberRecordAudioPermission
@@ -116,6 +125,7 @@ fun DialogScreen(
                         onRetryClick = { component.onRetryClick(item.localId) },
                         onImageClick = component::onImageClick,
                         onVoiceClick = component::onVoiceClick,
+                        onVoiceSpeedClick = component::onVoiceSpeedClick,
                     )
                 }
             }
@@ -132,6 +142,7 @@ fun DialogScreen(
             } else if (uiState.isRecording) {
                 AppRecordingBar(
                     seconds = uiState.recordingSeconds,
+                    levels = uiState.recordingLevels,
                     onCancel = component::onRecordCancel,
                     onStop = component::onRecordStop,
                     modifier = Modifier.imePadding(),
@@ -171,7 +182,7 @@ fun DialogScreen(
             }
         }
         uiState.fullscreenImagePath?.let { path ->
-            FullscreenImage(path = path, onDismiss = component::onFullscreenDismiss)
+            ImageViewer(path = path, onDismiss = component::onFullscreenDismiss)
         }
     }
 }
@@ -231,28 +242,6 @@ private fun ClosedFooter(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun FullscreenImage(
-    path: String,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color.Black)
-            .clickable(onClick = onDismiss),
-        contentAlignment = Alignment.Center,
-    ) {
-        AsyncImage(
-            model = path.toPath(),
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier.fillMaxSize(),
-        )
-    }
-}
-
-@Composable
 private fun ImageContent(
     item: MessageItemUiState,
     onImageClick: (String) -> Unit,
@@ -291,6 +280,7 @@ private fun ImageContent(
 private fun VoiceContent(
     item: MessageItemUiState,
     onVoiceClick: (fileId: String, path: String, durationSec: Int) -> Unit,
+    onSpeedClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val onAccent = item.isMine
@@ -300,18 +290,29 @@ private fun VoiceContent(
     } else {
         AppTheme.colors.textSecondary
     }
+    val trackColor = contentColor.copy(alpha = 0.3f)
     val ready = item.voicePath != null && !item.isFileDeleted
-    val progress = if (item.voiceDurationSec > 0) {
-        (item.voicePositionSec.toFloat() / item.voiceDurationSec).coerceIn(0f, 1f)
+    val durationMs = item.voiceDurationSec * 1_000f
+    val progressTarget = if (durationMs > 0f) {
+        (item.voicePositionMs / durationMs).coerceIn(0f, 1f)
     } else {
         0f
     }
-    val shownSeconds = if (item.isVoicePlaying) item.voicePositionSec else item.voiceDurationSec
+    val progress by animateFloatAsState(
+        targetValue = progressTarget,
+        animationSpec = tween(durationMillis = 120, easing = LinearEasing),
+    )
+    val shownSeconds = if (item.isVoicePlaying) {
+        (item.voicePositionMs / 1_000).toInt()
+    } else {
+        item.voiceDurationSec
+    }
+    val seed = (item.voiceFileId ?: item.localId.toString()).hashCode()
 
     Row(
         modifier = modifier.padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Box(
             modifier = Modifier
@@ -352,22 +353,64 @@ private fun VoiceContent(
                 )
             }
         }
+
         Column(
-            modifier = Modifier.width(140.dp),
+            modifier = Modifier.width(166.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            LinearProgressIndicator(
-                progress = { progress },
-                modifier = Modifier.fillMaxWidth(),
-                color = contentColor,
-                trackColor = contentColor.copy(alpha = 0.25f),
+            VoiceWaveform(
+                progress = progress,
+                seed = seed,
+                activeColor = contentColor,
+                inactiveColor = trackColor,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(28.dp),
             )
             Text(
-                text = formatSeconds(shownSeconds),
+                text = "${formatSeconds(shownSeconds)} / ${formatSeconds(item.voiceDurationSec)}",
                 style = AppTheme.typography.caption,
                 color = secondaryColor,
             )
         }
+
+        SpeedPill(
+            speed = item.voiceSpeed,
+            contentColor = contentColor,
+            onClick = onSpeedClick,
+        )
+    }
+}
+
+/** Скорость воспроизведения: статичное место справа, размер меньше кнопки play. */
+@Composable
+private fun SpeedPill(
+    speed: Float,
+    contentColor: Color,
+    onClick: () -> Unit,
+) {
+    val label = when {
+        speed < 1.25f -> "1.0×"
+        speed < 1.75f -> "1.5×"
+        else -> "2.0×"
+    }
+    Box(
+        modifier = Modifier
+            .size(width = 48.dp, height = 32.dp)
+            .clip(RoundedCornerShape(999.dp))
+            .background(contentColor.copy(alpha = 0.16f))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            style = AppTheme.typography.caption.copy(
+                fontSize = 11.sp,
+                lineHeight = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+            ),
+            color = contentColor,
+        )
     }
 }
 
@@ -379,6 +422,7 @@ internal fun MessageRow(
     onRetryClick: () -> Unit,
     onImageClick: (String) -> Unit,
     onVoiceClick: (fileId: String, path: String, durationSec: Int) -> Unit,
+    onVoiceSpeedClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when {
@@ -394,6 +438,7 @@ internal fun MessageRow(
             onRetryClick = onRetryClick,
             onImageClick = onImageClick,
             onVoiceClick = onVoiceClick,
+            onVoiceSpeedClick = onVoiceSpeedClick,
             modifier = modifier,
         )
     }
@@ -541,6 +586,7 @@ private fun ChatBubble(
     onRetryClick: () -> Unit,
     onImageClick: (String) -> Unit,
     onVoiceClick: (fileId: String, path: String, durationSec: Int) -> Unit,
+    onVoiceSpeedClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -549,7 +595,7 @@ private fun ChatBubble(
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = 280.dp)
+                .widthIn(max = 300.dp)
                 .background(
                     color = if (item.isMine) AppTheme.colors.accent else AppTheme.colors.surface,
                     shape = AppTheme.shapes.large,
@@ -561,7 +607,7 @@ private fun ChatBubble(
         ) {
             when {
                 item.isImage -> ImageContent(item = item, onImageClick = onImageClick)
-                item.isVoice -> VoiceContent(item = item, onVoiceClick = onVoiceClick)
+                item.isVoice -> VoiceContent(item = item, onVoiceClick = onVoiceClick, onSpeedClick = onVoiceSpeedClick)
                 else -> Text(
                     text = item.text,
                     style = AppTheme.typography.body,

@@ -37,6 +37,7 @@ import com.al4apps.chatshop.features.operator.domain.OperatorError
 import com.al4apps.chatshop.services.sync.OperatorSyncService
 import com.al4apps.chatshop.services.sync.SyncService
 import com.arkivanov.decompose.ComponentContext
+import com.arkivanov.essenty.backhandler.BackCallback
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -77,6 +78,10 @@ class DefaultOperatorDialogComponent(
         assembler = DialogAssembler(myRole = SenderRole.OPERATOR),
     )
 
+    private val fullscreenBackCallback = BackCallback(isEnabled = false) {
+        feed.onFullscreenDismiss()
+    }
+
     private val local = MutableStateFlow(Local())
 
     override val state: StateFlow<OperatorDialogState> = combine(
@@ -91,6 +96,10 @@ class DefaultOperatorDialogComponent(
     )
 
     init {
+        backHandler.register(fullscreenBackCallback)
+        scope.launch {
+            feed.uiState.collect { fullscreenBackCallback.isEnabled = it.fullscreenImagePath != null }
+        }
         scope.launch {
             operatorSyncService.syncInitialMessages(dialogId)
             val result = operatorApi.getDialog(dialogId)

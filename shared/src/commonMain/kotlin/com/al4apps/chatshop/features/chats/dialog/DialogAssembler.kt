@@ -80,6 +80,7 @@ class DialogAssembler(
             canRecord = canRecord && !isClosed,
             isRecording = recording.isRecording,
             recordingSeconds = recording.seconds,
+            recordingLevels = recording.levels.toImmutableList(),
         )
     }
 
@@ -114,7 +115,8 @@ class DialogAssembler(
             voicePath = file?.localPath,
             voiceDurationSec = file?.durationSec ?: 0,
             isVoicePlaying = isThisPlaying && playback.isPlaying,
-            voicePositionSec = if (isThisPlaying) playback.positionSec else 0,
+            voicePositionMs = if (isThisPlaying) playback.positionMs else 0,
+            voiceSpeed = playback.speed,
             isFileDeleted = file?.status == FileStatus.DELETED,
             time = createdAt.toClockLabel(),
             isSending = sendState == SendState.PENDING || sendState == SendState.SENDING,

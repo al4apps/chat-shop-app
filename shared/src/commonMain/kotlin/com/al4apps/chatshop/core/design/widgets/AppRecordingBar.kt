@@ -5,9 +5,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,13 +24,14 @@ import com.al4apps.chatshop.core.design.theme.AppTheme
 import com.al4apps.chatshop.core.util.formatSeconds
 import org.jetbrains.compose.resources.stringResource
 
-/** Панель записи голосового: таймер, отмена и отправка. */
+/** Панель записи голосового: живая волна уровня, таймер, отмена и отправка. */
 @Composable
 fun AppRecordingBar(
     seconds: Int,
     onCancel: () -> Unit,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
+    levels: List<Float> = emptyList(),
 ) {
     Row(
         modifier = modifier
@@ -58,6 +62,7 @@ fun AppRecordingBar(
                 style = AppTheme.typography.body,
                 color = AppTheme.colors.textPrimary,
             )
+            RecordingLevelBars(levels = levels, modifier = Modifier.weight(1f))
         }
         AppIconButton(
             icon = AppIcons.Send,
@@ -67,3 +72,29 @@ fun AppRecordingBar(
         )
     }
 }
+
+/** Полоски уровня микрофона: высота следует за последними значениями амплитуды. */
+@Composable
+fun RecordingLevelBars(
+    levels: List<Float>,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.height(24.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        levels.forEach { level ->
+            val height = (MIN_BAR_DP + (MAX_BAR_DP - MIN_BAR_DP) * level.coerceIn(0f, 1f))
+            Box(
+                modifier = Modifier
+                    .width(3.dp)
+                    .height(height.dp)
+                    .background(AppTheme.colors.accent, RoundedCornerShape(2.dp)),
+            )
+        }
+    }
+}
+
+private const val MIN_BAR_DP = 4f
+private const val MAX_BAR_DP = 24f
