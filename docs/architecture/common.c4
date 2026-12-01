@@ -1,0 +1,41 @@
+specification {
+  element actor
+  element system
+  element container
+  element component
+  element database
+  element externalSystem
+}
+
+model {
+  client = actor 'Клиент'
+  operator = actor 'Оператор'
+  admin = actor 'Администратор'
+
+  backend = system 'ChatShop Backend' {
+    restApi = container 'REST API (Ktor)'
+    postgres = database 'PostgreSQL'
+    minio = container 'MinIO — файлы'
+    sms = externalSystem 'SMS-провайдер'
+    legal = container 'Публичные страницы: политика, соглашение, удаление'
+  }
+
+  shared = container 'Общий модуль :shared (KMP)' {
+    designSystem = component 'Дизайн-система: тема, виджеты, иконки'
+    coreNetwork = component 'Сеть: HttpClient, refresh, AppError'
+    coreSession = component 'Сессия: SessionManager, TokenStorage'
+    coreDb = component 'SQLDelight: схема и запросы'
+    coreMedia = component 'Медиа: ImagePicker, AudioRecorder, AudioPlayer'
+    corePlatform = component 'Платформа: UrlOpener, права, preferences'
+  }
+}
+
+views {
+  view landscape {
+    title 'ChatShop — обе платформы и общий бэкенд'
+    include client, operator, admin
+    include clientApp, operatorApp
+    include backend, shared
+    autoLayout LeftRight
+  }
+}

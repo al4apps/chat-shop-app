@@ -1,0 +1,58 @@
+views {
+  view client_overview {
+    title 'Клиент — слои приложения'
+    include client
+    include clientApp.*
+    include shared
+    include backend.*
+    include backend
+    autoLayout LeftRight
+  }
+
+  view client_screens {
+    title 'Клиент — экраны и компоненты'
+    include clientApp.ui.*
+    include clientApp.presentation.*
+    autoLayout TopBottom
+  }
+
+  view client_data {
+    title 'Клиент — данные, сервисы и бэкенд'
+    include clientApp.domain.*
+    include clientApp.data.*
+    include clientApp.services.*
+    include shared.coreDb, shared.coreNetwork, shared.coreMedia, shared.coreSession
+    include backend.*
+    include backend
+    autoLayout LeftRight
+  }
+
+  view operator_overview {
+    title 'Оператор — слои приложения'
+    include operator
+    include admin
+    include operatorApp.*
+    include shared
+    include backend.*
+    include backend
+    autoLayout LeftRight
+  }
+
+  view operator_screens {
+    title 'Оператор — экраны и компоненты'
+    include operatorApp.ui.*
+    include operatorApp.presentation.*
+    autoLayout TopBottom
+  }
+
+  view operator_data {
+    title 'Оператор — данные, сервисы и бэкенд'
+    include operatorApp.domain.*
+    include operatorApp.data.*
+    include operatorApp.services.*
+    include shared.coreDb, shared.coreNetwork, shared.coreSession
+    include backend.*
+    include backend
+    autoLayout LeftRight
+  }
+}

@@ -1,0 +1,101 @@
+model {
+  clientApp = system 'ChatShop Client (Android · iOS)' {
+    ui = container 'UI — Compose (stateless)' {
+      onboardingScreen = component 'Онбординг'
+      authScreens = component 'Вход: телефон → SMS-код'
+      chatListScreen = component 'Список диалогов'
+      dialogScreen = component 'Диалог'
+      firstOrderScreen = component 'Первый заказ'
+      profileScreen = component 'Профиль'
+    }
+
+    presentation = container 'Компоненты — Decompose' {
+      rootComponent = component 'RootComponent'
+      homeComponent = component 'HomeComponent (стек)'
+      chatListComponent = component 'ChatListComponent'
+      dialogComponent = component 'DialogComponent'
+      firstOrderComponent = component 'FirstOrderComponent'
+      profileComponent = component 'ProfileComponent'
+    }
+
+    domain = container 'Домен и сценарии' {
+      chatsInteractor = component 'ChatsInteractor'
+      messagesInteractor = component 'MessagesInteractor'
+      authInteractor = component 'AuthInteractor'
+      dialogsRepository = component 'DialogsRepository'
+      messagesRepository = component 'MessagesRepository'
+      filesRepository = component 'FilesRepository'
+    }
+
+    data = container 'Данные' {
+      chatsApi = component 'ChatsApi + DTO и мапперы'
+      authApi = component 'AuthApi + DTO'
+      filesApi = component 'FilesApi (presigned URL)'
+      sqlDelightRepos = component 'Реализации репозиториев на SQLDelight'
+      localDb = database 'SQLDelight (SQLite)'
+    }
+
+    services = container 'Фоновые сервисы' {
+      syncService = component 'SyncService — поллинг списка и ленты'
+      outboxService = component 'OutboxService — отправка с ретраями'
+      fileDownloadService = component 'FileDownloadService — кэш файлов'
+    }
+  }
+}
+
+model {
+  client -> clientApp 'пользуется'
+
+  onboardingScreen -> shared.corePlatform 'флаг онбординга'
+  authScreens -> authInteractor 'вход по SMS'
+  chatListScreen -> chatListComponent
+  dialogScreen -> dialogComponent
+  firstOrderScreen -> firstOrderComponent
+  profileScreen -> profileComponent
+
+  rootComponent -> onboardingScreen
+  rootComponent -> authScreens
+  rootComponent -> homeComponent
+  homeComponent -> chatListComponent
+  homeComponent -> dialogComponent
+  homeComponent -> firstOrderComponent
+  homeComponent -> profileComponent
+
+  chatListComponent -> chatsInteractor
+  dialogComponent -> chatsInteractor
+  dialogComponent -> messagesInteractor
+  dialogComponent -> shared.coreMedia
+  firstOrderComponent -> chatsInteractor
+  firstOrderComponent -> messagesInteractor
+  firstOrderComponent -> shared.coreMedia
+  profileComponent -> authInteractor
+  profileScreen -> shared.corePlatform 'правка имени, ссылки'
+
+  chatsInteractor -> dialogsRepository
+  messagesInteractor -> messagesRepository
+  messagesInteractor -> filesRepository
+  authInteractor -> authApi
+  authInteractor -> shared.coreSession
+
+  dialogsRepository -> sqlDelightRepos
+  messagesRepository -> sqlDelightRepos
+  filesRepository -> sqlDelightRepos
+  filesRepository -> fileDownloadService
+  sqlDelightRepos -> localDb
+
+  syncService -> chatsApi
+  syncService -> messagesRepository
+  outboxService -> messagesRepository
+  outboxService -> chatsApi
+  fileDownloadService -> filesApi
+  fileDownloadService -> shared.coreMedia
+
+  chatsApi -> backend.restApi
+  authApi -> backend.restApi
+  filesApi -> backend.minio
+  backend.restApi -> backend.postgres
+  backend.restApi -> backend.sms 'отправка кода'
+  backend.restApi -> backend.minio
+
+  clientApp -> shared 'общие модули'
+}

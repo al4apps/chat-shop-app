@@ -1,0 +1,108 @@
+model {
+  operatorApp = system 'ChatShop Operator (Android)' {
+    ui = container 'UI — Compose (stateless)' {
+      opAuthScreen = component 'Вход'
+      queueScreen = component 'Очередь'
+      mineScreen = component 'Мои: в работе / история'
+      opProfileScreen = component 'Профиль'
+      opDialogScreen = component 'Диалог: заказ, меню, композер'
+      clientInfoScreen = component 'Карточка клиента'
+      adminTabsScreen = component 'Админ: операторы / пользователи / сервис'
+      adminUserScreen = component 'Админ: карточка пользователя'
+      updateScreen = component 'Обязательное обновление APK'
+      deniedScreen = component 'Нет доступа'
+    }
+
+    presentation = container 'Компоненты — Decompose' {
+      operatorRoot = component 'OperatorRootComponent'
+      homeShell = component 'Home shell: Очередь | Мои | Профиль'
+      queueComponent = component 'OperatorQueueComponent'
+      mineComponent = component 'OperatorMineComponent'
+      opProfileComponent = component 'OperatorProfileComponent'
+      opDialogComponent = component 'OperatorDialogComponent'
+      clientInfoComponent = component 'OperatorClientInfoComponent'
+      adminShell = component 'Admin shell: табы | пользователь'
+      adminTabsComponent = component 'OperatorAdminTabsComponent'
+      adminUserComponent = component 'OperatorAdminUserComponent'
+    }
+
+    domain = container 'Домен' {
+      permissions = component 'Permission + RolePermissions'
+      operatorStores = component 'OperatorDialogsStores (queue, mine, history)'
+      operatorChats = component 'ChatsInteractor / MessagesInteractor'
+      operatorDialogsRepo = component 'DialogsRepository (SQLDelight)'
+    }
+
+    data = container 'Данные' {
+      operatorApi = component 'OperatorApi + DTO'
+      adminApi = component 'AdminApi + DTO'
+      appVersionApi = component 'AppVersionApi'
+    }
+
+    services = container 'Сервисы' {
+      operatorSync = component 'OperatorSyncService: очередь 5с, «Мои» 10с, лента 4с'
+      feedSync = component 'SyncService клиента — лента открытого диалога'
+      operatorOutbox = component 'OutboxService — отправка сообщений'
+    }
+  }
+}
+
+model {
+  operator -> operatorApp 'работает'
+  admin -> operatorApp 'работает + админка'
+
+  opAuthScreen -> operatorRoot
+  queueScreen -> queueComponent
+  mineScreen -> mineComponent
+  opProfileScreen -> opProfileComponent
+  opDialogScreen -> opDialogComponent
+  clientInfoScreen -> clientInfoComponent
+  adminTabsScreen -> adminTabsComponent
+  adminUserScreen -> adminUserComponent
+  updateScreen -> appVersionApi
+
+  operatorRoot -> opAuthScreen
+  operatorRoot -> updateScreen
+  operatorRoot -> deniedScreen
+  operatorRoot -> homeShell
+  operatorRoot -> adminShell
+  operatorRoot -> opDialogComponent
+  operatorRoot -> clientInfoComponent
+  operatorRoot -> permissions
+
+  homeShell -> queueComponent
+  homeShell -> mineComponent
+  homeShell -> opProfileComponent
+
+  adminShell -> adminTabsComponent
+  adminShell -> adminUserComponent
+
+  queueComponent -> operatorStores
+  queueComponent -> operatorApi
+  mineComponent -> operatorStores
+  opDialogComponent -> operatorApi
+  opDialogComponent -> operatorChats
+  opDialogComponent -> feedSync
+  opDialogComponent -> operatorOutbox
+  opProfileComponent -> operatorApi
+  opProfileComponent -> permissions
+  clientInfoComponent -> adminApi
+  clientInfoComponent -> operatorDialogsRepo
+  adminTabsComponent -> adminApi
+  adminUserComponent -> adminApi
+
+  operatorStores -> operatorApi
+  operatorChats -> operatorDialogsRepo
+
+  operatorSync -> operatorStores
+  operatorSync -> operatorApi
+  feedSync -> operatorApi
+  operatorOutbox -> operatorApi
+
+  operatorApi -> backend.restApi
+  adminApi -> backend.restApi
+  appVersionApi -> backend.restApi
+
+  operatorApp -> shared 'общие модули'
+  opDialogComponent -> shared 'лента и композер клиента'
+}
