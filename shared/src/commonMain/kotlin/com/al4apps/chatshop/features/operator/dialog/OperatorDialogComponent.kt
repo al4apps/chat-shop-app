@@ -27,6 +27,9 @@ interface OperatorDialogComponent {
 
     fun onOrderAction(action: OperatorOrderAction)
 
+    /** Показать или скрыть облачко заказа. */
+    fun onOrderVisibilityClick()
+
     fun onOrderDescriptionChange(value: String)
 
     fun onOrderAmountChange(value: String)

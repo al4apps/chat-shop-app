@@ -33,6 +33,7 @@ import com.al4apps.chatshop.features.operator.dialog.model.OperatorDialogOverlay
 import com.al4apps.chatshop.features.operator.dialog.model.OperatorDialogState
 import com.al4apps.chatshop.features.operator.dialog.model.OperatorOrderAction
 import com.al4apps.chatshop.features.operator.dialog.model.OperatorOrderUi
+import com.al4apps.chatshop.features.operator.dialog.model.orderCommandType
 import com.al4apps.chatshop.features.operator.domain.OperatorError
 import com.al4apps.chatshop.services.sync.OperatorSyncService
 import com.al4apps.chatshop.services.sync.SyncService
@@ -124,8 +125,19 @@ class DefaultOperatorDialogComponent(
     override fun onOrderAction(action: OperatorOrderAction) {
         when (action) {
             OperatorOrderAction.CREATE, OperatorOrderAction.EDIT -> openOrderEditor(action)
-            else -> sendCommand(action.command)
+            OperatorOrderAction.PAID ->
+                local.value = local.value.copy(overlay = OperatorDialogOverlay.Confirm(OperatorConfirmKind.ORDER_PAID))
+            OperatorOrderAction.PROCESSING ->
+                local.value = local.value.copy(overlay = OperatorDialogOverlay.Confirm(OperatorConfirmKind.ORDER_PROCESSING))
+            OperatorOrderAction.COMPLETE ->
+                local.value = local.value.copy(overlay = OperatorDialogOverlay.Confirm(OperatorConfirmKind.ORDER_COMPLETE))
+            OperatorOrderAction.CANCEL ->
+                local.value = local.value.copy(overlay = OperatorDialogOverlay.Confirm(OperatorConfirmKind.ORDER_CANCEL))
         }
+    }
+
+    override fun onOrderVisibilityClick() {
+        local.value = local.value.copy(isOrderVisible = !local.value.isOrderVisible)
     }
 
     override fun onOrderDescriptionChange(value: String) {
@@ -201,10 +213,11 @@ class DefaultOperatorDialogComponent(
         val overlay = local.value.overlay
         if (overlay !is OperatorDialogOverlay.Confirm) return
         local.value = local.value.copy(overlay = null)
-        when (overlay.kind) {
+        when (val kind = overlay.kind) {
             OperatorConfirmKind.RELEASE -> executeRelease()
             OperatorConfirmKind.CLOSE -> sendCommand("DIALOG_CLOSED")
             OperatorConfirmKind.BLOCK -> Unit
+            else -> kind.orderCommandType?.let { sendCommand(it) }
         }
     }
 
@@ -328,6 +341,8 @@ class DefaultOperatorDialogComponent(
             clientBlocked = dialog?.clientBlocked == true,
             clientBlockReason = dialog?.clientBlockReason,
             order = order,
+            hasOrder = dialog != null && dialog.orderNo > 0,
+            isOrderVisible = localState.isOrderVisible,
             waitingMinutes = dialog?.waitingMinutes(),
             isClosed = dialog?.status == DialogStatus.CLOSED,
             hasOlder = localState.hasOlder,
@@ -387,5 +402,6 @@ class DefaultOperatorDialogComponent(
         val orderAmountInput: String = "",
         val isEditOffer: Boolean = false,
         val hasOlder: Boolean = true,
+        val isOrderVisible: Boolean = true,
     )
 }

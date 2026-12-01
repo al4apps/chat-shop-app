@@ -21,6 +21,7 @@ import chatshop.shared.generated.resources.dialog_actions
 import chatshop.shared.generated.resources.dialog_input_placeholder
 import chatshop.shared.generated.resources.dialog_record
 import chatshop.shared.generated.resources.dialog_send
+import chatshop.shared.generated.resources.operator_order_section
 import com.al4apps.chatshop.core.design.icons.AppIcons
 import com.al4apps.chatshop.core.design.theme.AppTheme
 import com.al4apps.chatshop.core.design.widgets.AppFab
@@ -28,6 +29,7 @@ import com.al4apps.chatshop.core.design.widgets.AppIconButton
 import com.al4apps.chatshop.core.design.widgets.AppMessageComposer
 import com.al4apps.chatshop.core.design.widgets.AppRecordingBar
 import com.al4apps.chatshop.core.design.widgets.AppTextButton
+import com.al4apps.chatshop.core.design.widgets.AppToggleTextButton
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -50,6 +52,9 @@ fun OperatorComposer(
     onRecordCancel: () -> Unit,
     actionsVisible: Boolean,
     onActionsClick: () -> Unit,
+    showOrderToggle: Boolean,
+    orderVisible: Boolean,
+    onOrderToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (isRecording) {
@@ -95,12 +100,26 @@ fun OperatorComposer(
                 )
             }
         },
-        actions = if (actionsVisible) {
+        actions = if (actionsVisible || showOrderToggle) {
             {
-                AppTextButton(
-                    text = stringResource(Res.string.dialog_actions),
-                    onClick = onActionsClick,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (actionsVisible) {
+                        AppTextButton(
+                            text = stringResource(Res.string.dialog_actions),
+                            onClick = onActionsClick,
+                        )
+                    }
+                    if (showOrderToggle) {
+                        AppToggleTextButton(
+                            text = stringResource(Res.string.operator_order_section),
+                            active = !orderVisible,
+                            onClick = onOrderToggle,
+                        )
+                    }
+                }
             }
         } else {
             null

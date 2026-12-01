@@ -1,6 +1,7 @@
 package com.al4apps.chatshop.features.chats.dialog.model
 
 import androidx.compose.runtime.Immutable
+import com.al4apps.chatshop.core.ui.UiText
 
 @Immutable
 data class MessageItemUiState(
@@ -28,6 +29,8 @@ data class MessageItemUiState(
     val isFileDeleted: Boolean,
     /** Метка времени `14:05`; числовой формат, не текст интерфейса. */
     val time: String,
+    /** Подпись дня для разделителя: «Сегодня», «Вчера» или `dd.MM.yyyy`. */
+    val dayLabel: UiText,
     val isSending: Boolean,
     val isFailed: Boolean,
 )

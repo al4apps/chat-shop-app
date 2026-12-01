@@ -12,4 +12,6 @@ data class AdminUserUiState(
     val isBlockSheetVisible: Boolean = false,
     val blockReason: String = "",
     val isUnblockConfirmVisible: Boolean = false,
+    val isPromoteConfirmVisible: Boolean = false,
+    val message: UiText? = null,
 )

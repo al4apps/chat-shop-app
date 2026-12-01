@@ -17,4 +17,21 @@ enum class OperatorConfirmKind {
     RELEASE,
     CLOSE,
     BLOCK,
+    ORDER_PAID,
+    ORDER_PROCESSING,
+    ORDER_COMPLETE,
+    ORDER_CANCEL,
 }
+
+/** Тип серверной команды для подтверждаемого действия заказа; null — действие диалога. */
+val OperatorConfirmKind.orderCommandType: String?
+    get() = when (this) {
+        OperatorConfirmKind.ORDER_PAID -> "ORDER_PAID"
+        OperatorConfirmKind.ORDER_PROCESSING -> "ORDER_PROCESSING"
+        OperatorConfirmKind.ORDER_COMPLETE -> "ORDER_COMPLETED"
+        OperatorConfirmKind.ORDER_CANCEL -> "ORDER_CANCELLED"
+        OperatorConfirmKind.RELEASE,
+        OperatorConfirmKind.CLOSE,
+        OperatorConfirmKind.BLOCK,
+        -> null
+    }

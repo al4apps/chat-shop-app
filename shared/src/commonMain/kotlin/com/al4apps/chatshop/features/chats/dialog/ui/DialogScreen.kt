@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -117,7 +117,7 @@ fun DialogScreen(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(items = uiState.items, key = { it.localId }) { item ->
+                itemsIndexed(items = uiState.items, key = { _, item -> item.localId }) { index, item ->
                     MessageRow(
                         item = item,
                         isConfirmingReceipt = uiState.isConfirmingReceipt,
@@ -127,6 +127,10 @@ fun DialogScreen(
                         onVoiceClick = component::onVoiceClick,
                         onVoiceSpeedClick = component::onVoiceSpeedClick,
                     )
+                    val next = uiState.items.getOrNull(index + 1)
+                    if (next == null || next.dayLabel != item.dayLabel) {
+                        DateHeader(item.dayLabel)
+                    }
                 }
             }
             uiState.commandError?.let { error ->

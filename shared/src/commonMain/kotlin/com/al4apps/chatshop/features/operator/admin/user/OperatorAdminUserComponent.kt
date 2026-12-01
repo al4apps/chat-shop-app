@@ -25,4 +25,12 @@ interface OperatorAdminUserComponent {
     fun onDismissUnblock()
 
     fun onRetry()
+
+    /** Открыть подтверждение назначения оператором. */
+    fun onPromoteClick()
+
+    /** Подтвердить назначение оператором. */
+    fun onPromoteConfirm()
+
+    fun onPromoteDismiss()
 }

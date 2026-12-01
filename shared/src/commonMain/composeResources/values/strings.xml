@@ -44,7 +44,7 @@
     <string name="chat_list_new_dialog">Новый заказ</string>
     <string name="chat_list_order_number">Новый заказ %1$s</string>
     <string name="order_number">Заказ №%1$s</string>
-    <string name="order_amount">%1$s ₽</string>
+    <string name="order_amount">%1$s С.</string>
     <string name="order_event_created_title">Заказ №%1$s создан</string>
     <string name="order_event_paid_title">Заказ оплачен</string>
     <string name="order_event_processing_title">Заказ собирается</string>
@@ -225,4 +225,13 @@
     <string name="chat_list_subtitle">Диалогов: %1$s</string>
     <string name="chat_list_profile">Профиль</string>
     <string name="dialog_title_default">Диалог</string>
+    <string name="operator_order_section">Статус заказа</string>
+    <string name="operator_confirm_order_paid">Отметить заказ оплаченным?</string>
+    <string name="operator_confirm_order_processing">Перевести заказ в работу?</string>
+    <string name="operator_confirm_order_complete">Завершить заказ?</string>
+    <string name="operator_confirm_order_cancel">Отменить заказ? Клиенту придёт системное сообщение.</string>
+    <string name="chat_date_today">Сегодня</string>
+    <string name="chat_date_yesterday">Вчера</string>
+    <string name="operator_admin_promote">Назначить оператором</string>
+    <string name="operator_admin_promoted">Пользователь назначен оператором</string>
 </resources>

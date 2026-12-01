@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import chatshop.shared.generated.resources.Res
 import chatshop.shared.generated.resources.operator_order_new
+import chatshop.shared.generated.resources.order_amount
 import chatshop.shared.generated.resources.order_number
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -62,7 +63,7 @@ fun OperatorOrderCard(
         }
         if (order.amount != null) {
             Text(
-                text = order.amount,
+                text = stringResource(Res.string.order_amount, order.amount),
                 style = AppTheme.typography.h2,
                 color = AppTheme.colors.textPrimary,
             )

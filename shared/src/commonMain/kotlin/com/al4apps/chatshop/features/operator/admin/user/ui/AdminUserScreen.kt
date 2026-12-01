@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import chatshop.shared.generated.resources.Res
 import chatshop.shared.generated.resources.operator_admin_block
 import chatshop.shared.generated.resources.operator_admin_dialogs_count
+import chatshop.shared.generated.resources.operator_admin_promote
 import chatshop.shared.generated.resources.operator_admin_registered
 import chatshop.shared.generated.resources.operator_admin_title
 import chatshop.shared.generated.resources.operator_admin_unblock
@@ -39,6 +40,7 @@ import com.al4apps.chatshop.core.design.theme.AppTheme
 import com.al4apps.chatshop.core.design.widgets.AppAvatar
 import com.al4apps.chatshop.core.design.widgets.AppConfirmDialog
 import com.al4apps.chatshop.core.design.widgets.AppPrimaryButton
+import com.al4apps.chatshop.core.design.widgets.AppSecondaryButton
 import com.al4apps.chatshop.core.design.widgets.AppTopBar
 import com.al4apps.chatshop.core.ui.resolve
 import com.al4apps.chatshop.features.operator.admin.user.OperatorAdminUserComponent
@@ -53,6 +55,17 @@ fun AdminUserScreen(
 ) {
     val state by component.uiState.collectAsStateWithLifecycle()
     val user = state.user
+
+    if (state.isPromoteConfirmVisible) {
+        AppConfirmDialog(
+            title = stringResource(Res.string.operator_confirm_title),
+            text = stringResource(Res.string.operator_admin_promote),
+            confirmLabel = stringResource(Res.string.operator_confirm),
+            dismissLabel = stringResource(Res.string.operator_cancel),
+            onConfirm = component::onPromoteConfirm,
+            onDismiss = component::onPromoteDismiss,
+        )
+    }
 
     if (state.isUnblockConfirmVisible) {
         AppConfirmDialog(
@@ -79,6 +92,15 @@ fun AdminUserScreen(
             title = stringResource(Res.string.operator_admin_user_title),
             onBackClick = component::onBack,
         )
+
+        state.message?.let {
+            Text(
+                text = it.resolve(),
+                style = AppTheme.typography.caption,
+                color = AppTheme.colors.success,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            )
+        }
 
         state.error?.let {
             Text(
@@ -182,11 +204,19 @@ fun AdminUserScreen(
             }
         }
 
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            if (!user.isBlocked && user.role == "CLIENT") {
+                AppSecondaryButton(
+                    text = stringResource(Res.string.operator_admin_promote),
+                    onClick = component::onPromoteClick,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             if (user.isBlocked) {
                 AppPrimaryButton(
                     text = stringResource(Res.string.operator_admin_unblock),

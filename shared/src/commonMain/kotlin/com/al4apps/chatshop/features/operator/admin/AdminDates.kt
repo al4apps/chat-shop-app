@@ -15,3 +15,10 @@ fun String.formatAdminDate(): String {
     val time = substringAfter('T', "").take(5).takeIf { it.length == 5 && it.contains(':') }
     return if (time != null) "$day.$month $time" else "$day.$month.$year"
 }
+
+/** Полная дата `dd.MM.yyyy` — для даты регистрации, где год обязателен. */
+fun String.formatAdminDateFull(): String {
+    val parts = substringBefore('T').split('-')
+    if (parts.size != 3) return this
+    return "${parts[2]}.${parts[1]}.${parts[0]}"
+}

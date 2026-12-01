@@ -12,6 +12,10 @@ data class OperatorDialogState(
     val clientBlocked: Boolean,
     val clientBlockReason: String?,
     val order: OperatorOrderUi?,
+    /** Есть ли заказ — от этого зависит кнопка «Заказ». */
+    val hasOrder: Boolean,
+    /** Показано ли облачко заказа. */
+    val isOrderVisible: Boolean,
     val waitingMinutes: Int?,
     val isClosed: Boolean,
     val hasOlder: Boolean,

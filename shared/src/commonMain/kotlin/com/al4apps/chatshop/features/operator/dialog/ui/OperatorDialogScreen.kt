@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -33,6 +33,10 @@ import chatshop.shared.generated.resources.operator_client_blocked
 import chatshop.shared.generated.resources.operator_client_blocked_reason
 import chatshop.shared.generated.resources.operator_confirm
 import chatshop.shared.generated.resources.operator_confirm_close
+import chatshop.shared.generated.resources.operator_confirm_order_cancel
+import chatshop.shared.generated.resources.operator_confirm_order_complete
+import chatshop.shared.generated.resources.operator_confirm_order_paid
+import chatshop.shared.generated.resources.operator_confirm_order_processing
 import chatshop.shared.generated.resources.operator_confirm_release
 import chatshop.shared.generated.resources.operator_confirm_title
 import chatshop.shared.generated.resources.operator_dialog_closed
@@ -45,6 +49,7 @@ import com.al4apps.chatshop.core.design.widgets.AppTopBar
 import com.al4apps.chatshop.core.design.widgets.ImageViewer
 import com.al4apps.chatshop.core.permissions.rememberRecordAudioPermission
 import com.al4apps.chatshop.core.ui.resolve
+import com.al4apps.chatshop.features.chats.dialog.ui.DateHeader
 import com.al4apps.chatshop.features.chats.dialog.ui.MessageRow
 import com.al4apps.chatshop.features.operator.dialog.OperatorDialogComponent
 import com.al4apps.chatshop.features.operator.dialog.model.OperatorConfirmKind
@@ -129,7 +134,7 @@ fun OperatorDialogScreen(
                 }
             }
 
-            if (!state.isClosed) {
+            if (!state.isClosed && state.isOrderVisible) {
                 state.order?.let { order ->
                     OperatorOrderCard(
                         order = order,
@@ -154,7 +159,7 @@ fun OperatorDialogScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(items = feed.items, key = { it.localId }) { item ->
+                itemsIndexed(items = feed.items, key = { _, item -> item.localId }) { index, item ->
                     MessageRow(
                         item = item.copy(showConfirmAction = false),
                         isConfirmingReceipt = false,
@@ -164,6 +169,10 @@ fun OperatorDialogScreen(
                         onVoiceClick = component.feed::onVoiceClick,
                         onVoiceSpeedClick = component.feed::onVoiceSpeedClick,
                     )
+                    val next = feed.items.getOrNull(index + 1)
+                    if (next == null || next.dayLabel != item.dayLabel) {
+                        DateHeader(item.dayLabel)
+                    }
                 }
                 if (state.hasOlder && !state.isClosed) {
                     item {
@@ -231,6 +240,9 @@ fun OperatorDialogScreen(
                     onRecordCancel = component.feed::onRecordCancel,
                     actionsVisible = actionsVisible,
                     onActionsClick = component::onActionsClick,
+                    showOrderToggle = state.hasOrder && !state.isClosed,
+                    orderVisible = state.isOrderVisible,
+                    onOrderToggle = component::onOrderVisibilityClick,
                 )
             }
         }
@@ -277,13 +289,18 @@ fun OperatorDialogScreen(
                     OperatorConfirmKind.RELEASE -> Res.string.operator_confirm_release
                     OperatorConfirmKind.CLOSE -> Res.string.operator_confirm_close
                     OperatorConfirmKind.BLOCK -> Res.string.operator_block_reason_title
+                    OperatorConfirmKind.ORDER_PAID -> Res.string.operator_confirm_order_paid
+                    OperatorConfirmKind.ORDER_PROCESSING -> Res.string.operator_confirm_order_processing
+                    OperatorConfirmKind.ORDER_COMPLETE -> Res.string.operator_confirm_order_complete
+                    OperatorConfirmKind.ORDER_CANCEL -> Res.string.operator_confirm_order_cancel
                 },
             ),
             confirmLabel = stringResource(Res.string.operator_confirm),
             dismissLabel = stringResource(Res.string.operator_cancel),
             onConfirm = component::onConfirmAction,
             onDismiss = component::onOverlayDismiss,
-            destructive = overlay.kind == OperatorConfirmKind.CLOSE,
+            destructive = overlay.kind == OperatorConfirmKind.CLOSE ||
+                overlay.kind == OperatorConfirmKind.ORDER_CANCEL,
         )
 
         null -> Unit

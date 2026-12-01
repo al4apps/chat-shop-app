@@ -5,8 +5,9 @@ import com.al4apps.chatshop.core.network.AppResult
 import com.al4apps.chatshop.core.ui.UiText
 import com.al4apps.chatshop.core.ui.toUiText
 import chatshop.shared.generated.resources.Res
+import chatshop.shared.generated.resources.operator_admin_promoted
 import chatshop.shared.generated.resources.operator_reason_required
-import com.al4apps.chatshop.features.operator.admin.formatAdminDate
+import com.al4apps.chatshop.features.operator.admin.formatAdminDateFull
 import com.al4apps.chatshop.features.operator.admin.model.AdminUserUiState
 import com.al4apps.chatshop.features.operator.admin.model.UserCardUi
 import com.al4apps.chatshop.features.operator.data.AdminApi
@@ -81,6 +82,31 @@ class DefaultOperatorAdminUserComponent(
         mutableState.value = mutableState.value.copy(isUnblockConfirmVisible = false)
     }
 
+    override fun onPromoteClick() {
+        mutableState.value = mutableState.value.copy(isPromoteConfirmVisible = true)
+    }
+
+    override fun onPromoteConfirm() {
+        val phone = mutableState.value.user?.phone ?: return
+        mutableState.value = mutableState.value.copy(isPromoteConfirmVisible = false, message = null)
+        scope.launch {
+            when (val result = adminApi.createOperator(phone)) {
+                is AppResult.Success -> {
+                    mutableState.value = mutableState.value.copy(
+                        message = UiText(Res.string.operator_admin_promoted),
+                    )
+                    load()
+                }
+
+                is AppResult.Failure -> fail(result.error)
+            }
+        }
+    }
+
+    override fun onPromoteDismiss() {
+        mutableState.value = mutableState.value.copy(isPromoteConfirmVisible = false)
+    }
+
     override fun onRetry() {
         mutableState.value = mutableState.value.copy(error = null)
         load()
@@ -101,7 +127,7 @@ class DefaultOperatorAdminUserComponent(
                         blockReason = result.value.blockReason,
                         blockedAt = result.value.blockedAt,
                         dialogsCount = result.value.dialogsCount,
-                        createdAt = result.value.createdAt.formatAdminDate(),
+                        createdAt = result.value.createdAt.formatAdminDateFull(),
                     ),
                 )
 

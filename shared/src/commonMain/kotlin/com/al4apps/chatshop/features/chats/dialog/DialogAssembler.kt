@@ -20,10 +20,16 @@ import com.al4apps.chatshop.features.chats.domain.model.MessageType
 import com.al4apps.chatshop.features.chats.domain.model.OrderStatus
 import com.al4apps.chatshop.features.chats.domain.model.SendState
 import com.al4apps.chatshop.features.chats.domain.model.SenderRole
+import com.al4apps.chatshop.features.chats.ui.dayLabelFor
 import com.al4apps.chatshop.features.chats.ui.displayTitle
 import com.al4apps.chatshop.features.chats.ui.toBadgeTone
 import com.al4apps.chatshop.features.chats.ui.toUiText
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
@@ -34,6 +40,7 @@ import kotlinx.serialization.json.jsonPrimitive
 class DialogAssembler(
     private val json: Json = Json { ignoreUnknownKeys = true },
     private val myRole: SenderRole = SenderRole.CLIENT,
+    private val now: () -> Instant = { Clock.System.now() },
 ) {
 
     fun assemble(
@@ -45,7 +52,8 @@ class DialogAssembler(
         playback: AudioPlaybackState,
     ): DialogUiState {
         val isClosed = dialog?.status == DialogStatus.CLOSED
-        val items = messages.asReversed().map { it.toItem(playback) }
+        val today = now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+        val items = messages.asReversed().map { it.toItem(playback, today) }
         val canConfirmReceipt = dialog != null &&
             !isClosed &&
             dialog.orderStatus == OrderStatus.PROCESSING &&
@@ -97,7 +105,7 @@ class DialogAssembler(
         )
     }
 
-    private fun Message.toItem(playback: AudioPlaybackState): MessageItemUiState {
+    private fun Message.toItem(playback: AudioPlaybackState, today: LocalDate): MessageItemUiState {
         val fileId = file?.id
         val isThisPlaying = fileId != null && playback.playingId == fileId
         return MessageItemUiState(
@@ -119,6 +127,11 @@ class DialogAssembler(
             voiceSpeed = playback.speed,
             isFileDeleted = file?.status == FileStatus.DELETED,
             time = createdAt.toClockLabel(),
+            dayLabel = dayLabelFor(
+                createdAt = createdAt,
+                today = today,
+                timeZone = TimeZone.currentSystemDefault(),
+            ),
             isSending = sendState == SendState.PENDING || sendState == SendState.SENDING,
             isFailed = sendState == SendState.FAILED,
         )
