@@ -9,6 +9,7 @@ import com.al4apps.chatshop.features.chats.domain.MessagesRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.isActive
@@ -31,23 +32,15 @@ class SyncService(
     private val dialogsRepository: DialogsRepository,
     private val messagesRepository: MessagesRepository,
     private val sessionManager: SessionManager,
+    private val appForeground: StateFlow<Boolean>,
     private val scope: CoroutineScope,
 ) {
 
-    private val isForeground = MutableStateFlow(false)
     private val activeDialogId = MutableStateFlow<String?>(null)
 
     init {
         launchDialogsLoop()
         launchMessagesLoop()
-    }
-
-    fun onAppForeground() {
-        isForeground.value = true
-    }
-
-    fun onAppBackground() {
-        isForeground.value = false
     }
 
     /** Диалог открыт на экране — включает частый поллинг его ленты. */
@@ -90,7 +83,7 @@ class SyncService(
 
     private fun launchDialogsLoop() {
         scope.launch {
-            combine(sessionManager.state, isForeground) { session, foreground ->
+            combine(sessionManager.state, appForeground) { session, foreground ->
                 session is SessionState.Authorized && foreground
             }
                 .distinctUntilChanged()
@@ -108,7 +101,7 @@ class SyncService(
         scope.launch {
             combine(
                 sessionManager.state,
-                isForeground,
+                appForeground,
                 activeDialogId,
             ) { session, foreground, dialogId ->
                 dialogId.takeIf { session is SessionState.Authorized && foreground }

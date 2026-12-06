@@ -20,7 +20,7 @@
 | Назначение | Библиотека | Комментарий |
 |---|---|---|
 | Навигация/компоненты | Decompose + extensions-compose (+ Essenty: lifecycle, stateKeeper, instanceKeeper, backHandler) | компонентная навигация по правилам проекта |
-| DI | Koin (core) | ручная передача в компоненты через конструкторы, Koin — на уровне сборки графа |
+| DI | Ручной DI (без фреймворка) | `PlatformDeps` (край приложения) → `AppGraph` (под Root) → `HomeGraph` (авторизованная среда); зависимости передаются конструкторами |
 | Многопоточность | kotlinx-coroutines | |
 | Сериализация | kotlinx-serialization-json | DTO + payload SYSTEM-событий + vmState |
 | Сеть | Ktor Client: core, content-negotiation, kotlinx-json, logging; engine OkHttp (Android) / Darwin (iOS) | |
@@ -78,7 +78,7 @@ shared/src/commonMain/kotlin/com/al4apps/chatshop/
 │   ├── sync/                # SyncService: поллинг → БД (диалоги 12с / активный 4с)
 │   ├── outbox/              # OutboxService: PENDING-записи БД → отправка → SYNCED
 │   └── files/               # FileDownloadService: presigned url → кэш по file.id
-└── di/                      # koin-модули: core, network, db, session, chats, services
+└── di/                      # PlatformDeps, AppGraph: ручная сборка графа приложения
 
 shared/src/androidMain / iosMain — только actual-реализации:
   db-драйвер, аудиозапись/плеер, фотопикер, пути файлового кэша, платформенные фабрики.
@@ -115,8 +115,8 @@ OutboxService (подписан на PENDING):
 - **SyncService** — только приём и кэширование (ничего не отправляет).
 - **OutboxService** — только отправка (ничего не поллит).
 - **FileDownloadService** — только файлы: кэш по `file.id`, url — одноразовый; протух → перезапросить ленту.
-- Живут в app-scope CoroutineScope (Koin singleton), ритм управляется сигналами от компонентов
-  (`dialogOpened(id)` / `dialogClosed()` / `appForeground/Background`).
+- Живут в scope `HomeGraph` (создаётся вместе с Home, закрывается при его уничтожении);
+  передний план приходит из `AppGraph` (`appForeground`), открытый диалог — `dialogOpened(id)` / `dialogClosed()`.
 
 ---
 

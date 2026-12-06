@@ -69,8 +69,8 @@
 
 ## [2026-07-20 → 2026-11-02] Release-конфигурация: test mode, dev-хосты и cleartext
 
-- **Модуль/файл:** `shared` commonMain `di/AppConfig.kt`, `DevConfig.kt`, `InitKoin.kt`,
-  `AppModules.kt`; `androidApp/build.gradle.kts`, `androidApp/src/main/AndroidManifest.xml`,
+- **Модуль/файл:** `shared` commonMain `di/AppConfig.kt`, `DevConfig.kt`, `PlatformDeps.kt`,
+  `AppGraph.kt`; `androidApp/build.gradle.kts`, `androidApp/src/main/AndroidManifest.xml`,
   `androidApp/src/debug/AndroidManifest.xml`; `iosApp/Configuration/Config.xcconfig`,
   `iosApp/Configuration/CheckReleaseConfig.sh`, `iosApp/iosApp/Info.plist`.
 - **Суть:** `testMode` — константа `DevConfig.TEST_MODE` в common-коде, независимая от

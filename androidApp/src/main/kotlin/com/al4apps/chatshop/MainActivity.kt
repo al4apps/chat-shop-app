@@ -11,19 +11,19 @@ import androidx.lifecycle.lifecycleScope
 import com.al4apps.chatshop.core.coroutines.AppDispatchers
 import com.al4apps.chatshop.core.media.AndroidAudioRecorder
 import com.al4apps.chatshop.core.media.AndroidImagePicker
-import com.al4apps.chatshop.core.media.AudioRecorder
-import com.al4apps.chatshop.core.media.ImagePicker
 import com.al4apps.chatshop.core.media.PickedImage
 import com.al4apps.chatshop.root.DefaultRootComponent
 import com.arkivanov.decompose.retainedComponent
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.koin.android.ext.android.get
 
 class MainActivity : ComponentActivity() {
 
-    private val imagePicker: ImagePicker = get()
-    private val audioRecorder: AudioRecorder = get()
+    private val platformDeps get() = (application as ChatShopApp).platformDeps
+
+    private val imagePicker get() = platformDeps.imagePicker
+
+    private val audioRecorder get() = platformDeps.audioRecorder
 
     private val pickMedia = registerForActivityResult(PickVisualMedia()) { uri ->
         val picker = imagePicker as? AndroidImagePicker ?: return@registerForActivityResult
@@ -55,15 +55,7 @@ class MainActivity : ComponentActivity() {
         val root = retainedComponent { componentContext ->
             DefaultRootComponent(
                 componentContext = componentContext,
-                sessionManager = get(),
-                authInteractor = get(),
-                appPreferences = get(),
-                syncService = get(),
-                chatsInteractor = get(),
-                messagesInteractor = get(),
-                imagePicker = imagePicker,
-                audioRecorder = audioRecorder,
-                audioPlayer = get(),
+                platform = platformDeps,
             )
         }
 

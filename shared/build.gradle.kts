@@ -53,7 +53,6 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
-            implementation(libs.koin.android)
             implementation(libs.androidx.activity.compose)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.sqldelight.androidDriver)
@@ -75,7 +74,6 @@ kotlin {
             api(libs.decompose)
             api(libs.essenty.lifecycle)
             implementation(libs.decompose.extensionsCompose)
-            implementation(libs.koin.core)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.datetime)

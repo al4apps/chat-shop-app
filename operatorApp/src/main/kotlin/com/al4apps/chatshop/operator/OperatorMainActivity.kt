@@ -9,36 +9,22 @@ import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.lifecycle.lifecycleScope
 import com.al4apps.chatshop.OperatorApp
-import com.al4apps.chatshop.core.session.SessionManager
-import com.al4apps.chatshop.features.auth.domain.AuthInteractor
-import com.al4apps.chatshop.features.chats.domain.DialogsRepository
-import com.al4apps.chatshop.features.chats.domain.ChatsInteractor
-import com.al4apps.chatshop.features.chats.domain.MessagesInteractor
-import com.al4apps.chatshop.features.chats.data.ChatsApi
 import com.al4apps.chatshop.core.coroutines.AppDispatchers
 import com.al4apps.chatshop.core.media.AndroidAudioRecorder
 import com.al4apps.chatshop.core.media.AndroidImagePicker
-import com.al4apps.chatshop.core.media.ImagePicker
 import com.al4apps.chatshop.core.media.PickedImage
-import com.al4apps.chatshop.core.media.AudioRecorder
-import com.al4apps.chatshop.core.media.AudioPlayer
-import com.al4apps.chatshop.services.sync.SyncService
-import com.al4apps.chatshop.features.operator.data.AdminApi
-import com.al4apps.chatshop.features.operator.data.AppVersionApi
-import com.al4apps.chatshop.features.operator.data.OperatorApi
-import com.al4apps.chatshop.features.operator.data.OperatorDialogsStores
-import com.al4apps.chatshop.features.operator.data.OperatorSessionCleaner
 import com.al4apps.chatshop.features.operator.root.DefaultOperatorRootComponent
-import com.al4apps.chatshop.services.sync.OperatorSyncService
 import com.arkivanov.decompose.retainedComponent
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.koin.android.ext.android.get
 
 class OperatorMainActivity : ComponentActivity() {
 
-    private val imagePicker: ImagePicker = get()
-    private val audioRecorder: AudioRecorder = get()
+    private val platformDeps get() = (application as OperatorApplication).platformDeps
+
+    private val imagePicker get() = platformDeps.imagePicker
+
+    private val audioRecorder get() = platformDeps.audioRecorder
 
     private val pickMedia = registerForActivityResult(PickVisualMedia()) { uri ->
         val picker = imagePicker as? AndroidImagePicker ?: return@registerForActivityResult
@@ -70,22 +56,7 @@ class OperatorMainActivity : ComponentActivity() {
         val root = retainedComponent { componentContext ->
             DefaultOperatorRootComponent(
                 componentContext = componentContext,
-                sessionManager = get<SessionManager>(),
-                authInteractor = get<AuthInteractor>(),
-                syncService = get<OperatorSyncService>(),
-                dialogsStores = get<OperatorDialogsStores>(),
-                operatorApi = get<OperatorApi>(),
-                dialogsRepository = get<DialogsRepository>(),
-                chatsInteractor = get<ChatsInteractor>(),
-                messagesInteractor = get<MessagesInteractor>(),
-                chatsApi = get<ChatsApi>(),
-                imagePicker = get<ImagePicker>(),
-                audioRecorder = get<AudioRecorder>(),
-                audioPlayer = get<AudioPlayer>(),
-                clientSyncService = get<SyncService>(),
-                sessionCleaner = get<OperatorSessionCleaner>(),
-                adminApi = get<AdminApi>(),
-                appVersionApi = get<AppVersionApi>(),
+                platform = platformDeps,
                 currentVersionCode = BuildConfig.VERSION_CODE,
             )
         }

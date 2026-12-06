@@ -11,6 +11,7 @@ import com.al4apps.chatshop.features.operator.data.OperatorDialogsStores
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -28,24 +29,16 @@ class OperatorSyncService(
     private val messagesRepository: MessagesRepository,
     private val dialogsRepository: DialogsRepository,
     private val sessionManager: SessionManager,
+    private val appForeground: StateFlow<Boolean>,
     private val scope: CoroutineScope,
 ) {
 
-    private val isForeground = MutableStateFlow(false)
     private val activeDialogId = MutableStateFlow<String?>(null)
 
     init {
         launchQueueLoop()
         launchAssignedLoop()
         launchMessagesLoop()
-    }
-
-    fun onAppForeground() {
-        isForeground.value = true
-    }
-
-    fun onAppBackground() {
-        isForeground.value = false
     }
 
     fun onDialogOpened(dialogId: String) {
@@ -121,7 +114,7 @@ class OperatorSyncService(
 
     private fun launchQueueLoop() {
         scope.launch {
-            combine(sessionManager.state, isForeground) { session, foreground ->
+            combine(sessionManager.state, appForeground) { session, foreground ->
                 session is SessionState.Authorized && foreground
             }
                 .distinctUntilChanged()
@@ -137,7 +130,7 @@ class OperatorSyncService(
 
     private fun launchAssignedLoop() {
         scope.launch {
-            combine(sessionManager.state, isForeground) { session, foreground ->
+            combine(sessionManager.state, appForeground) { session, foreground ->
                 session is SessionState.Authorized && foreground
             }
                 .distinctUntilChanged()
@@ -155,7 +148,7 @@ class OperatorSyncService(
         scope.launch {
             combine(
                 sessionManager.state,
-                isForeground,
+                appForeground,
                 activeDialogId,
             ) { session, foreground, dialogId ->
                 dialogId.takeIf { session is SessionState.Authorized && foreground }

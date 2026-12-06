@@ -1,9 +1,6 @@
 package com.al4apps.chatshop.features.operator.dialog
 
 import com.al4apps.chatshop.core.arch.CoroutineFeature
-import com.al4apps.chatshop.core.media.AudioPlayer
-import com.al4apps.chatshop.core.media.AudioRecorder
-import com.al4apps.chatshop.core.media.ImagePicker
 import com.al4apps.chatshop.core.network.AppError
 import com.al4apps.chatshop.core.network.AppResult
 import com.al4apps.chatshop.core.ui.UiText
@@ -12,22 +9,17 @@ import chatshop.shared.generated.resources.Res
 import chatshop.shared.generated.resources.operator_order_new
 import chatshop.shared.generated.resources.operator_order_required
 import chatshop.shared.generated.resources.operator_reason_required
-import com.al4apps.chatshop.features.chats.data.ChatsApi
 import com.al4apps.chatshop.features.chats.data.dto.OrderCommandRequest
 import com.al4apps.chatshop.features.chats.data.toDomainOrNull
 import com.al4apps.chatshop.features.chats.dialog.DefaultDialogComponent
 import com.al4apps.chatshop.features.chats.dialog.DialogAssembler
 import com.al4apps.chatshop.features.chats.dialog.DialogComponent
-import com.al4apps.chatshop.features.chats.domain.ChatsInteractor
-import com.al4apps.chatshop.features.chats.domain.DialogsRepository
-import com.al4apps.chatshop.features.chats.domain.MessagesInteractor
 import com.al4apps.chatshop.features.chats.domain.model.Dialog
 import com.al4apps.chatshop.features.chats.domain.model.DialogStatus
 import com.al4apps.chatshop.features.chats.domain.model.OrderStatus
 import com.al4apps.chatshop.features.chats.domain.model.SenderRole
 import com.al4apps.chatshop.features.chats.ui.toBadgeTone
 import com.al4apps.chatshop.features.chats.ui.toUiText
-import com.al4apps.chatshop.features.operator.data.OperatorApi
 import com.al4apps.chatshop.features.operator.dialog.model.OperatorConfirmKind
 import com.al4apps.chatshop.features.operator.dialog.model.OperatorDialogOverlay
 import com.al4apps.chatshop.features.operator.dialog.model.OperatorDialogState
@@ -35,8 +27,6 @@ import com.al4apps.chatshop.features.operator.dialog.model.OperatorOrderAction
 import com.al4apps.chatshop.features.operator.dialog.model.OperatorOrderUi
 import com.al4apps.chatshop.features.operator.dialog.model.orderCommandType
 import com.al4apps.chatshop.features.operator.domain.OperatorError
-import com.al4apps.chatshop.services.sync.OperatorSyncService
-import com.al4apps.chatshop.services.sync.SyncService
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.essenty.backhandler.BackCallback
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,16 +39,7 @@ import kotlin.time.Clock
 class DefaultOperatorDialogComponent(
     componentContext: ComponentContext,
     override val dialogId: String,
-    chatsInteractor: ChatsInteractor,
-    messagesInteractor: MessagesInteractor,
-    private val chatsApi: ChatsApi,
-    private val operatorApi: OperatorApi,
-    private val dialogsRepository: DialogsRepository,
-    private val operatorSyncService: OperatorSyncService,
-    syncService: SyncService,
-    imagePicker: ImagePicker,
-    audioRecorder: AudioRecorder,
-    audioPlayer: AudioPlayer,
+    private val deps: OperatorDialogDeps,
     private val onForbidden: () -> Unit,
     private val onBackClick: () -> Unit,
     private val onClientInfoClick: () -> Unit,
@@ -69,12 +50,12 @@ class DefaultOperatorDialogComponent(
     override val feed: DialogComponent = DefaultDialogComponent(
         componentContext = componentContext,
         dialogId = dialogId,
-        chatsInteractor = chatsInteractor,
-        messagesInteractor = messagesInteractor,
-        syncService = syncService,
-        imagePicker = imagePicker,
-        audioRecorder = audioRecorder,
-        audioPlayer = audioPlayer,
+        chatsInteractor = deps.chatsInteractor,
+        messagesInteractor = deps.messagesInteractor,
+        syncService = deps.syncService,
+        imagePicker = deps.imagePicker,
+        audioRecorder = deps.audioRecorder,
+        audioPlayer = deps.audioPlayer,
         onBack = {},
         assembler = DialogAssembler(myRole = SenderRole.OPERATOR),
     )
@@ -86,7 +67,7 @@ class DefaultOperatorDialogComponent(
     private val local = MutableStateFlow(Local())
 
     override val state: StateFlow<OperatorDialogState> = combine(
-        chatsInteractor.observeDialog(dialogId),
+        deps.chatsInteractor.observeDialog(dialogId),
         local,
     ) { dialog, current ->
         assemble(dialog, current)
@@ -102,10 +83,10 @@ class DefaultOperatorDialogComponent(
             feed.uiState.collect { fullscreenBackCallback.isEnabled = it.fullscreenImagePath != null }
         }
         scope.launch {
-            operatorSyncService.syncInitialMessages(dialogId)
-            val result = operatorApi.getDialog(dialogId)
+            deps.operatorSyncService.syncInitialMessages(dialogId)
+            val result = deps.operatorApi.getDialog(dialogId)
             if (result is AppResult.Success) {
-                result.value.toDomainOrNull()?.let { dialogsRepository.upsertFromServer(listOf(it)) }
+                result.value.toDomainOrNull()?.let { deps.dialogsRepository.upsertFromServer(listOf(it)) }
             }
         }
     }
@@ -177,9 +158,9 @@ class DefaultOperatorDialogComponent(
             return
         }
         scope.launch {
-            when (val result = operatorApi.blockClient(dialogId, reason)) {
+            when (val result = deps.operatorApi.blockClient(dialogId, reason)) {
                 is AppResult.Success -> {
-                    result.value.toDomainOrNull()?.let { dialogsRepository.upsertFromServer(listOf(it)) }
+                    result.value.toDomainOrNull()?.let { deps.dialogsRepository.upsertFromServer(listOf(it)) }
                     local.value = local.value.copy(overlay = null, blockReason = "")
                 }
 
@@ -191,9 +172,9 @@ class DefaultOperatorDialogComponent(
     override fun onUnblockClick() {
         local.value = local.value.copy(overlay = null)
         scope.launch {
-            when (val result = operatorApi.unblockClient(dialogId)) {
+            when (val result = deps.operatorApi.unblockClient(dialogId)) {
                 is AppResult.Success -> {
-                    result.value.toDomainOrNull()?.let { dialogsRepository.upsertFromServer(listOf(it)) }
+                    result.value.toDomainOrNull()?.let { deps.dialogsRepository.upsertFromServer(listOf(it)) }
                 }
 
                 is AppResult.Failure -> handleError(result.error)
@@ -223,7 +204,7 @@ class DefaultOperatorDialogComponent(
 
     override fun onLoadOlder() {
         scope.launch {
-            val loaded = operatorSyncService.syncOlderMessages(dialogId)
+            val loaded = deps.operatorSyncService.syncOlderMessages(dialogId)
             if (!loaded) {
                 local.value = local.value.copy(hasOlder = false)
             }
@@ -237,9 +218,9 @@ class DefaultOperatorDialogComponent(
 
     private fun executeRelease() {
         scope.launch {
-            when (val result = operatorApi.release(dialogId)) {
+            when (val result = deps.operatorApi.release(dialogId)) {
                 is AppResult.Success -> {
-                    result.value.toDomainOrNull()?.let { dialogsRepository.upsertFromServer(listOf(it)) }
+                    result.value.toDomainOrNull()?.let { deps.dialogsRepository.upsertFromServer(listOf(it)) }
                     onBackClick()
                 }
 
@@ -274,13 +255,13 @@ class DefaultOperatorDialogComponent(
     ) {
         local.value = local.value.copy(isWorking = true, error = null)
         scope.launch {
-            val result = chatsApi.sendOrderCommand(
+            val result = deps.chatsApi.sendOrderCommand(
                 dialogId = dialogId,
                 request = OrderCommandRequest(type = type, description = description, amount = amount),
             )
             when (result) {
                 is AppResult.Success -> {
-                    result.value.toDomainOrNull()?.let { dialogsRepository.upsertFromServer(listOf(it)) }
+                    result.value.toDomainOrNull()?.let { deps.dialogsRepository.upsertFromServer(listOf(it)) }
                     local.value = local.value.copy(isWorking = false)
                     onSuccess()
                 }
@@ -298,9 +279,9 @@ class DefaultOperatorDialogComponent(
 
     private fun refreshDialog() {
         scope.launch {
-            when (val result = operatorApi.getDialog(dialogId)) {
+            when (val result = deps.operatorApi.getDialog(dialogId)) {
                 is AppResult.Success -> result.value.toDomainOrNull()?.let {
-                    dialogsRepository.upsertFromServer(listOf(it))
+                    deps.dialogsRepository.upsertFromServer(listOf(it))
                 }
 
                 is AppResult.Failure -> handleError(result.error)

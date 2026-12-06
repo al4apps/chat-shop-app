@@ -40,7 +40,7 @@
 - Decompose (Arkivanov), компонентная навигация
 - MVVM / Component-based Architecture
 - Clean Architecture, SOLID
-- Dependency Injection (Koin)
+- Ручной Dependency Injection (PlatformDeps -> AppGraph -> HomeGraph)
 - Kotlin Serialization, Ktor Client
 - SQLDelight
 - Gradle Kotlin DSL, Kotlin 2.x

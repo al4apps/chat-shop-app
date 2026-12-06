@@ -1,18 +1,12 @@
 package com.al4apps.chatshop.features.home
 
 import com.al4apps.chatshop.core.arch.CoroutineFeature
-import com.al4apps.chatshop.core.media.AudioPlayer
-import com.al4apps.chatshop.core.session.SessionManager
-import com.al4apps.chatshop.core.media.AudioRecorder
-import com.al4apps.chatshop.core.media.ImagePicker
+import com.al4apps.chatshop.di.AppGraph
+import com.al4apps.chatshop.di.PlatformDeps
 import com.al4apps.chatshop.features.chats.dialog.DefaultDialogComponent
-import com.al4apps.chatshop.features.chats.domain.ChatsInteractor
-import com.al4apps.chatshop.features.chats.domain.MessagesInteractor
 import com.al4apps.chatshop.features.chats.firstorder.DefaultFirstOrderComponent
-import com.al4apps.chatshop.features.auth.domain.AuthInteractor
 import com.al4apps.chatshop.features.chats.list.DefaultChatListComponent
 import com.al4apps.chatshop.features.profile.DefaultProfileComponent
-import com.al4apps.chatshop.services.sync.SyncService
 import com.arkivanov.decompose.ComponentContext
 import com.arkivanov.decompose.router.stack.ChildStack
 import com.arkivanov.decompose.router.stack.StackNavigation
@@ -22,24 +16,22 @@ import com.arkivanov.decompose.router.stack.pushNew
 import com.arkivanov.decompose.router.stack.replaceAll
 import com.arkivanov.decompose.router.stack.replaceCurrent
 import com.arkivanov.decompose.value.Value
+import com.arkivanov.essenty.lifecycle.doOnDestroy
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 class DefaultHomeComponent(
     componentContext: ComponentContext,
-    private val chatsInteractor: ChatsInteractor,
-    private val messagesInteractor: MessagesInteractor,
-    private val syncService: SyncService,
-    private val imagePicker: ImagePicker,
-    private val audioRecorder: AudioRecorder,
-    private val audioPlayer: AudioPlayer,
-    private val sessionManager: SessionManager,
-    private val authInteractor: AuthInteractor,
+    private val appGraph: AppGraph,
+    private val platform: PlatformDeps,
 ) : HomeComponent, ComponentContext by componentContext {
 
     private val navigation = StackNavigation<Config>()
 
     private val scope = CoroutineFeature.attachedTo(lifecycle)
+
+    /** Сессионные сервисы: создаются вместе с Home и закрываются при его уничтожении. */
+    private val graph = ClientHomeGraph(app = appGraph, platform = platform)
 
     override val stack: Value<ChildStack<*, HomeComponent.Child>> = childStack(
         source = navigation,
@@ -50,12 +42,14 @@ class DefaultHomeComponent(
     )
 
     init {
+        lifecycle.doOnDestroy { graph.close() }
+
         // Bootstrap выполняется только на старте; после пересоздания процесса
         // стек восстановится сам, и активный конфиг будет не Bootstrap.
         if (stack.value.active.instance is HomeComponent.Child.Bootstrap) {
             scope.launch {
-                syncService.syncDialogsOnce()
-                val target = if (chatsInteractor.hasDialogs()) {
+                graph.syncService.syncDialogsOnce()
+                val target = if (appGraph.chatsInteractor.hasDialogs()) {
                     Config.ChatList
                 } else {
                     Config.FirstOrder
@@ -74,8 +68,8 @@ class DefaultHomeComponent(
         Config.ChatList -> HomeComponent.Child.ChatList(
             DefaultChatListComponent(
                 componentContext = context,
-                chatsInteractor = chatsInteractor,
-                sessionManager = sessionManager,
+                chatsInteractor = appGraph.chatsInteractor,
+                sessionManager = appGraph.sessionManager,
                 onDialogSelected = { dialogId -> navigation.pushNew(Config.Dialog(dialogId)) },
                 onNewOrder = { navigation.pushNew(Config.NewOrder) },
                 onProfileSelected = { navigation.pushNew(Config.Profile) },
@@ -85,9 +79,9 @@ class DefaultHomeComponent(
         Config.FirstOrder -> HomeComponent.Child.FirstOrder(
             DefaultFirstOrderComponent(
                 componentContext = context,
-                chatsInteractor = chatsInteractor,
-                messagesInteractor = messagesInteractor,
-                audioRecorder = audioRecorder,
+                chatsInteractor = appGraph.chatsInteractor,
+                messagesInteractor = appGraph.messagesInteractor,
+                audioRecorder = platform.audioRecorder,
                 // Первый заказ — корень (списка ещё нет). После отправки: список + диалог.
                 onOrderStarted = { dialogId ->
                     navigation.replaceAll(Config.ChatList, Config.Dialog(dialogId))
@@ -99,9 +93,9 @@ class DefaultHomeComponent(
         Config.NewOrder -> HomeComponent.Child.FirstOrder(
             DefaultFirstOrderComponent(
                 componentContext = context,
-                chatsInteractor = chatsInteractor,
-                messagesInteractor = messagesInteractor,
-                audioRecorder = audioRecorder,
+                chatsInteractor = appGraph.chatsInteractor,
+                messagesInteractor = appGraph.messagesInteractor,
+                audioRecorder = platform.audioRecorder,
                 // Открыт поверх списка через «+». Диалог создаётся лениво — только при
                 // отправке; выход назад без отправки не плодит пустых диалогов.
                 onOrderStarted = { dialogId ->
@@ -115,8 +109,8 @@ class DefaultHomeComponent(
         Config.Profile -> HomeComponent.Child.Profile(
             DefaultProfileComponent(
                 componentContext = context,
-                sessionManager = sessionManager,
-                authInteractor = authInteractor,
+                sessionManager = appGraph.sessionManager,
+                authInteractor = appGraph.authInteractor,
                 onBackClick = navigation::pop,
             ),
         )
@@ -125,12 +119,12 @@ class DefaultHomeComponent(
             DefaultDialogComponent(
                 componentContext = context,
                 dialogId = config.dialogId,
-                chatsInteractor = chatsInteractor,
-                messagesInteractor = messagesInteractor,
-                syncService = syncService,
-                imagePicker = imagePicker,
-                audioRecorder = audioRecorder,
-                audioPlayer = audioPlayer,
+                chatsInteractor = appGraph.chatsInteractor,
+                messagesInteractor = appGraph.messagesInteractor,
+                syncService = graph.syncService,
+                imagePicker = platform.imagePicker,
+                audioRecorder = platform.audioRecorder,
+                audioPlayer = platform.audioPlayer,
                 onBack = navigation::pop,
             ),
         )

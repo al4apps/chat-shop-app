@@ -67,7 +67,7 @@ chat-commerce (диалог + лента событий + проекция за�
 | Таргеты | `android`, `iosArm64`, `iosSimulatorArm64`; Web/JS/Wasm удалены |
 | Сборка | Gradle 9.6.0, AGP 9.4.0, Kotlin DSL, version catalog; daemon JVM 21 |
 | Навигация/компоненты | Decompose 3.5.0 + Essenty 2.5.0 |
-| DI | Koin 4.2.2 (core; в Android — koin-android) |
+| DI | Ручной DI: `PlatformDeps` → `AppGraph` → `HomeGraph` |
 | Сеть | Ktor Client 3.5.1: core, content-negotiation, auth, logging; OkHttp / Darwin |
 | Сериализация | kotlinx-serialization-json 1.11.0 |
 | Многопоточность | kotlinx-coroutines 1.11.0 |
@@ -122,7 +122,8 @@ iOS bundle id `com.al4apps.chatshop.ChatShop`.
   (dev-витрина дизайн-системы без входа из прод-UI), `operator` (root, home, admin,
   domain: Permission/RolePermissions).
 - `services/` — `sync`, `outbox`, `files`, `testmode`.
-- `di/` — `AppConfig`, `AppModules`, `InitKoin`, `PlatformModule` (expect/actual).
+- `di/` — `AppConfig`, `PlatformDeps` (+ `androidPlatformDeps`/`iosPlatformDeps`), `AppGraph`.
+  Сессионные сервисы живут в `ClientHomeGraph`/`OperatorHomeGraph` и закрываются вместе с Home.
 
 ---
 

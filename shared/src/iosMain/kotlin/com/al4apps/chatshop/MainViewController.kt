@@ -1,50 +1,34 @@
 package com.al4apps.chatshop
 
 import androidx.compose.ui.window.ComposeUIViewController
-import com.al4apps.chatshop.core.media.ImagePicker
 import com.al4apps.chatshop.core.media.IosImagePicker
 import com.al4apps.chatshop.di.AppConfig
 import com.al4apps.chatshop.di.DevConfig
-import com.al4apps.chatshop.di.initKoin
+import com.al4apps.chatshop.di.iosPlatformDeps
 import com.al4apps.chatshop.root.DefaultRootComponent
 import com.arkivanov.decompose.DefaultComponentContext
 import com.arkivanov.essenty.lifecycle.ApplicationLifecycle
-import org.koin.mp.KoinPlatform
 import platform.Foundation.NSBundle
 import platform.UIKit.UIViewController
 
-private var isKoinStarted = false
-
 fun MainViewController(): UIViewController {
-    if (!isKoinStarted) {
-        isKoinStarted = true
-        val bundle = NSBundle.mainBundle
-        val apiBaseUrl = bundle.objectForInfoDictionaryKey("ApiBaseUrl") as? String ?: ""
-        initKoin(
-            appConfig = AppConfig(
-                testMode = DevConfig.TEST_MODE,
-                apiBaseUrl = apiBaseUrl,
-            ),
-        )
-    }
-    val koin = KoinPlatform.getKoin()
+    val bundle = NSBundle.mainBundle
+    val apiBaseUrl = bundle.objectForInfoDictionaryKey("ApiBaseUrl") as? String ?: ""
+    val platform = iosPlatformDeps(
+        appConfig = AppConfig(
+            testMode = DevConfig.TEST_MODE,
+            apiBaseUrl = apiBaseUrl,
+        ),
+    )
 
     val root = DefaultRootComponent(
         componentContext = DefaultComponentContext(lifecycle = ApplicationLifecycle()),
-        sessionManager = koin.get(),
-        authInteractor = koin.get(),
-        appPreferences = koin.get(),
-        syncService = koin.get(),
-        chatsInteractor = koin.get(),
-        messagesInteractor = koin.get(),
-        imagePicker = koin.get(),
-        audioRecorder = koin.get(),
-        audioPlayer = koin.get(),
+        platform = platform,
     )
 
     val controller = ComposeUIViewController {
         App(root)
     }
-    (koin.get<ImagePicker>() as? IosImagePicker)?.attach(controller)
+    (platform.imagePicker as? IosImagePicker)?.attach(controller)
     return controller
 }

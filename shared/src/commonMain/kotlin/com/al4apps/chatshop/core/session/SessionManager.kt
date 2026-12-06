@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Единственный владелец состояния сессии. Создаётся один на приложение (Koin singleton).
+ * Единственный владелец состояния сессии. Создаётся один на приложение в AppGraph.
  *
  * Источники переходов:
  * - старт приложения — [SessionState] по наличию токенов в [TokenStorage];

@@ -20,9 +20,6 @@ import chatshop.shared.generated.resources.operator_logout
 import com.al4apps.chatshop.core.design.theme.AppTheme
 import com.al4apps.chatshop.core.design.widgets.AppPrimaryButton
 import com.al4apps.chatshop.features.auth.ui.AuthContent
-import com.al4apps.chatshop.features.operator.admin.ui.OperatorAdminScreen
-import com.al4apps.chatshop.features.operator.clientinfo.ui.ClientInfoScreen
-import com.al4apps.chatshop.features.operator.dialog.ui.OperatorDialogScreen
 import com.al4apps.chatshop.features.operator.home.ui.OperatorHomeScreen
 import com.al4apps.chatshop.features.operator.update.ui.OperatorVersionScreen
 import com.al4apps.chatshop.features.operator.root.OperatorRootComponent
@@ -45,9 +42,6 @@ fun OperatorRootContent(
                 onLogout = instance.onLogout,
             )
             is OperatorRootComponent.Child.Home -> OperatorHomeScreen(instance.component)
-            is OperatorRootComponent.Child.Admin -> OperatorAdminScreen(instance.component)
-            is OperatorRootComponent.Child.Dialog -> OperatorDialogScreen(instance.component)
-            is OperatorRootComponent.Child.ClientInfo -> ClientInfoScreen(instance.component)
             is OperatorRootComponent.Child.Update -> OperatorVersionScreen(
                 info = instance.info,
                 onContinue = instance.onContinue,
