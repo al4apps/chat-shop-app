@@ -6,7 +6,7 @@ import com.al4apps.chatshop.core.session.SessionState
 import com.al4apps.chatshop.features.chats.data.toDomainOrNull
 import com.al4apps.chatshop.features.chats.domain.DialogsRepository
 import com.al4apps.chatshop.features.chats.domain.MessagesRepository
-import com.al4apps.chatshop.features.operator.data.DialogListQuery
+import com.al4apps.chatshop.features.operator.data.OperatorListKind
 import com.al4apps.chatshop.features.operator.data.OperatorDialogsStores
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -19,7 +19,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * Операторская синхронизация: очередь (5 с), «Мои» (10 с), открытый диалог (3–4 с).
+ * Операторская синхронизация: активный список — 5 с, скрытый — 10 с, открытый диалог — 3,5 с.
  * Работает только при авторизованной сессии и переднем плане; кэш списков — серверный,
  * сообщения сохраняются в БД.
  */
@@ -31,9 +31,12 @@ class OperatorSyncService(
     private val sessionManager: SessionManager,
     private val appForeground: StateFlow<Boolean>,
     private val scope: CoroutineScope,
+    private val activePollMs: Long = ACTIVE_POLL_MS,
+    private val inactivePollMs: Long = INACTIVE_POLL_MS,
 ) {
 
     private val activeDialogId = MutableStateFlow<String?>(null)
+    private val activeList = MutableStateFlow<OperatorListKind?>(null)
 
     init {
         launchQueueLoop()
@@ -49,20 +52,25 @@ class OperatorSyncService(
         activeDialogId.value = null
     }
 
+    /** Какой список сейчас виден оператору: он опрашивается чаще скрытого. */
+    fun setActiveList(kind: OperatorListKind?) {
+        activeList.value = kind
+    }
+
     /** Однократное обновление очереди; используется также тестами. */
     fun syncQueueOnce() {
-        stores.queue.refresh(DialogListQuery.queue())
+        stores.queue.refresh()
     }
 
     /** Однократное обновление активных диалогов. */
     fun syncActiveOnce() {
-        stores.mine.refresh(DialogListQuery.active())
+        stores.mine.refresh()
     }
 
     /** Первичная загрузка очереди и «Моих» после логина/возврата в foreground. */
     fun syncListsOnce() {
-        stores.queue.refresh(DialogListQuery.queue())
-        stores.mine.refresh(DialogListQuery.active())
+        stores.queue.refresh()
+        stores.mine.refresh()
     }
 
     /** Открытие операторского диалога: последние 50 сообщений и курсор вперёд. */
@@ -114,15 +122,15 @@ class OperatorSyncService(
 
     private fun launchQueueLoop() {
         scope.launch {
-            combine(sessionManager.state, appForeground) { session, foreground ->
-                session is SessionState.Authorized && foreground
+            combine(sessionManager.state, appForeground, activeList) { session, foreground, active ->
+                (session is SessionState.Authorized && foreground) to active
             }
                 .distinctUntilChanged()
-                .collectLatest { active ->
-                    if (!active) return@collectLatest
+                .collectLatest { (enabled, _) ->
+                    if (!enabled) return@collectLatest
                     while (isActive) {
-                        stores.queue.refresh(DialogListQuery.queue())
-                        delay(QUEUE_POLL_MS)
+                        stores.queue.refresh()
+                        delay(pollDelay(OperatorListKind.QUEUE))
                     }
                 }
         }
@@ -130,19 +138,23 @@ class OperatorSyncService(
 
     private fun launchAssignedLoop() {
         scope.launch {
-            combine(sessionManager.state, appForeground) { session, foreground ->
-                session is SessionState.Authorized && foreground
+            combine(sessionManager.state, appForeground, activeList) { session, foreground, active ->
+                (session is SessionState.Authorized && foreground) to active
             }
                 .distinctUntilChanged()
-                .collectLatest { active ->
-                    if (!active) return@collectLatest
+                .collectLatest { (enabled, _) ->
+                    if (!enabled) return@collectLatest
                     while (isActive) {
-                        stores.mine.refresh(DialogListQuery.active())
-                        delay(ASSIGNED_POLL_MS)
+                        stores.mine.refresh()
+                        delay(pollDelay(OperatorListKind.MINE))
                     }
                 }
         }
     }
+
+    /** Интервал следующего опроса: активный список — чаще, скрытый — реже. */
+    internal fun pollDelay(list: OperatorListKind): Long =
+        if (activeList.value == list) activePollMs else inactivePollMs
 
     private fun launchMessagesLoop() {
         scope.launch {
@@ -165,8 +177,12 @@ class OperatorSyncService(
     }
 
     companion object {
-        const val QUEUE_POLL_MS = 5_000L
-        const val ASSIGNED_POLL_MS = 10_000L
+        /**
+         * При 1–2 операторах нагрузка на сервер незначительна; активный интервал
+         * можно снизить до 3 с без изменения архитектуры.
+         */
+        const val ACTIVE_POLL_MS = 5_000L
+        const val INACTIVE_POLL_MS = 10_000L
         const val MESSAGES_POLL_MS = 3_500L
     }
 }

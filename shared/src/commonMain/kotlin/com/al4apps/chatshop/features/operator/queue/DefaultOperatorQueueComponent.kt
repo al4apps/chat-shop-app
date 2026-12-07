@@ -44,7 +44,16 @@ class DefaultOperatorQueueComponent(
         stateKeeper = stateKeeper,
         key = "OperatorQueueVmState",
         serializer = QueueVmState.serializer(),
-        initialState = { QueueVmState() },
+        // После пересоздания таба восстанавливаем поиск и фильтр из запроса стора,
+        // иначе поле пустое, а список остаётся отфильтрованным.
+        initialState = {
+            val query = store.state.value.query
+            QueueVmState(
+                searchQuery = query?.query.orEmpty(),
+                showBlocked = query?.blocked == true,
+                draftShowBlocked = query?.blocked == true,
+            )
+        },
     )
 
     private val actionError = MutableStateFlow<UiText?>(null)
@@ -122,14 +131,14 @@ class DefaultOperatorQueueComponent(
                     if (OperatorError.requiresProfileRefresh(result.error)) {
                         onForbidden()
                     }
-                    store.refresh(currentQuery())
+                    store.refresh()
                 }
 
                 is AppResult.Success -> {
                     result.value.toDomainOrNull()?.let { dialog ->
                         dialogsRepository.upsertFromServer(listOf(dialog))
                     }
-                    store.refresh(currentQuery())
+                    store.refresh()
                     onDialogSelected(dialogId)
                 }
             }

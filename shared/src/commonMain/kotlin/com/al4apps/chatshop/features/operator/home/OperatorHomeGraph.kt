@@ -3,6 +3,7 @@ package com.al4apps.chatshop.features.operator.home
 import com.al4apps.chatshop.di.AppGraph
 import com.al4apps.chatshop.di.PlatformDeps
 import com.al4apps.chatshop.features.operator.data.OperatorDialogsStores
+import com.al4apps.chatshop.features.operator.data.OperatorListKind
 import com.al4apps.chatshop.features.operator.dialog.OperatorDialogDeps
 import com.al4apps.chatshop.services.files.FileDownloadService
 import com.al4apps.chatshop.services.outbox.FileStoreOutboxAdapter
@@ -81,6 +82,11 @@ class OperatorHomeGraph(
             audioRecorder = platform.audioRecorder,
             audioPlayer = platform.audioPlayer,
         )
+    }
+
+    /** Какой список сейчас виден оператору; влияет на частоту поллинга. */
+    fun setActiveList(kind: OperatorListKind?) {
+        operatorSyncService.setActiveList(kind)
     }
 
     private var isClosed = false

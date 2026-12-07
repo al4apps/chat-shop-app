@@ -8,6 +8,7 @@ import com.al4apps.chatshop.di.PlatformDeps
 import com.al4apps.chatshop.features.operator.admin.DefaultOperatorAdminComponent
 import com.al4apps.chatshop.features.operator.clientinfo.DefaultOperatorClientInfoComponent
 import com.al4apps.chatshop.features.operator.dialog.DefaultOperatorDialogComponent
+import com.al4apps.chatshop.features.operator.data.OperatorListKind
 import com.al4apps.chatshop.features.operator.domain.Permission
 import com.al4apps.chatshop.features.operator.home.model.OperatorHomeTab
 import com.al4apps.chatshop.features.operator.home.model.OperatorHomeUiState
@@ -84,13 +85,21 @@ class DefaultOperatorHomeComponent(
 
     init {
         lifecycle.doOnDestroy { graph.close() }
+        graph.setActiveList(activeListFor(vm.value.selectedTab))
         graph.operatorSyncService.syncListsOnce()
     }
 
     override fun onTabSelected(tab: OperatorHomeTab) {
         if (vm.value.selectedTab == tab) return
         vm.update { it.copy(selectedTab = tab) }
+        graph.setActiveList(activeListFor(tab))
         navigation.replaceAll(configFor(tab))
+    }
+
+    private fun activeListFor(tab: OperatorHomeTab): OperatorListKind? = when (tab) {
+        OperatorHomeTab.QUEUE -> OperatorListKind.QUEUE
+        OperatorHomeTab.MINE -> OperatorListKind.MINE
+        OperatorHomeTab.PROFILE -> null
     }
 
     private fun openDialog(dialogId: String) {

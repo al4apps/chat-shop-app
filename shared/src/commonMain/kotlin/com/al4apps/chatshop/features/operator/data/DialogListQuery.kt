@@ -28,15 +28,19 @@ data class DialogListQuery(
     }
 
     companion object {
+        /** Страница истории: грузится по требованию и не поллится. */
         const val DEFAULT_LIMIT = 50
 
-        fun queue(limit: Int = DEFAULT_LIMIT, offset: Long = 0) = DialogListQuery(
+        /** Рабочее окно очереди и «Моих»: до 100 карточек на экране. */
+        const val LIST_LIMIT = 100
+
+        fun queue(limit: Int = LIST_LIMIT, offset: Long = 0) = DialogListQuery(
             scope = DialogScope.QUEUE,
             limit = limit,
             offset = offset,
         )
 
-        fun active(limit: Int = DEFAULT_LIMIT, offset: Long = 0) = DialogListQuery(
+        fun active(limit: Int = LIST_LIMIT, offset: Long = 0) = DialogListQuery(
             scope = DialogScope.ASSIGNED,
             statuses = listOf(DialogStatus.NEW, DialogStatus.ASSIGNED, DialogStatus.ACTIVE),
             limit = limit,

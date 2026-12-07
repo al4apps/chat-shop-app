@@ -63,8 +63,84 @@ class OperatorDialogsStoreTest {
         assertFalse(store.state.value.isLoading)
     }
 
+    @Test
+    fun refreshUsesCurrentQuery() {
+        val api = RespondingApi { query -> page(query, ids = listOf("1"), total = 1, hasMore = false) }
+        val store = OperatorDialogsStore(api, CoroutineScope(Dispatchers.Unconfined))
+        val query = DialogListQuery.queue().copy(query = "910", blocked = true)
+
+        store.load(query)
+        store.refresh()
+
+        val request = api.requests.last()
+        assertEquals("910", request.query)
+        assertEquals(true, request.blocked)
+        assertEquals(DialogListQuery.LIST_LIMIT, request.limit)
+        assertEquals(0L, request.offset)
+    }
+
+    @Test
+    fun refreshWithoutLoadedQueryUsesDefault() {
+        val api = RespondingApi { query -> page(query, ids = listOf("1"), total = 1, hasMore = false) }
+        val store = OperatorDialogsStore(
+            api = api,
+            scope = CoroutineScope(Dispatchers.Unconfined),
+            defaultQuery = { DialogListQuery.active() },
+        )
+
+        store.refresh()
+
+        assertEquals(DialogScope.ASSIGNED, api.requests.single().scope)
+        assertEquals(DialogListQuery.LIST_LIMIT, api.requests.single().limit)
+    }
+
+    @Test
+    fun refreshKeepsLoadedPagesAndLoadsWindow() {
+        val api = GeneratingApi(total = 150)
+        val store = OperatorDialogsStore(api, CoroutineScope(Dispatchers.Unconfined))
+
+        store.load(DialogListQuery.queue())
+        store.loadMore()
+        assertEquals(150, store.state.value.items.size)
+
+        store.refresh()
+
+        assertEquals(150, store.state.value.items.size)
+        assertEquals(150L, store.state.value.offset)
+        assertEquals(listOf(100, 50), api.requests.takeLast(2).map { it.limit })
+        assertEquals(listOf(0L, 100L), api.requests.takeLast(2).map { it.offset })
+    }
+
+    @Test
+    fun refreshFailureKeepsLoadedItems() {
+        val api = GeneratingApi(total = 3).apply { fail = true }
+        val store = OperatorDialogsStore(api, CoroutineScope(Dispatchers.Unconfined))
+
+        api.fail = false
+        store.load(DialogListQuery.queue())
+        assertEquals(3, store.state.value.items.size)
+
+        api.fail = true
+        store.refresh()
+
+        assertEquals(3, store.state.value.items.size)
+        assertNotNull(store.state.value.error)
+    }
+
     private fun page(
         offset: Long,
+        ids: List<String>,
+        total: Long,
+        hasMore: Boolean,
+    ) = page(
+        query = DialogListQuery.queue().copy(offset = offset),
+        ids = ids,
+        total = total,
+        hasMore = hasMore,
+    )
+
+    private fun page(
+        query: DialogListQuery,
         ids: List<String>,
         total: Long,
         hasMore: Boolean,
@@ -79,10 +155,85 @@ class OperatorDialogsStoreTest {
         },
         total = total,
         hasMore = hasMore,
-        limit = 50,
-        offset = offset,
+        limit = query.limit,
+        offset = query.offset,
         serverTime = "2026-11-15T10:01:00Z",
     )
+
+    private class RespondingApi(
+        private val responder: (DialogListQuery) -> DialogsPageDto,
+    ) : OperatorApi {
+
+        val requests = mutableListOf<DialogListQuery>()
+
+        override suspend fun getDialogs(query: DialogListQuery): AppResult<DialogsPageDto> {
+            requests += query
+            return AppResult.Success(responder(query))
+        }
+
+        override suspend fun getDialog(dialogId: String) = AppResult.Failure(AppError.Unknown)
+
+        override suspend fun assign(dialogId: String) = AppResult.Failure(AppError.Unknown)
+
+        override suspend fun release(dialogId: String) = AppResult.Failure(AppError.Unknown)
+
+        override suspend fun releaseAll() = AppResult.Failure(AppError.Unknown)
+
+        override suspend fun blockClient(dialogId: String, reason: String) =
+            AppResult.Failure(AppError.Unknown)
+
+        override suspend fun unblockClient(dialogId: String) =
+            AppResult.Failure(AppError.Unknown)
+    }
+
+    /** Отдаёт карточки по offset/limit в пределах [total]. */
+    private class GeneratingApi(
+        private val total: Int,
+    ) : OperatorApi {
+
+        var fail: Boolean = false
+        val requests = mutableListOf<DialogListQuery>()
+
+        override suspend fun getDialogs(query: DialogListQuery): AppResult<DialogsPageDto> {
+            requests += query
+            if (fail) return AppResult.Failure(AppError.Network)
+
+            val start = query.offset.toInt()
+            val end = minOf(start + query.limit, total)
+            val ids = (start until end).map { "id$it" }
+            return AppResult.Success(
+                DialogsPageDto(
+                    items = ids.map { id ->
+                        DialogDto(
+                            id = id,
+                            status = "NEW",
+                            createdAt = "2026-11-15T10:00:00Z",
+                            queuedAt = "2026-11-15T10:00:00Z",
+                        )
+                    },
+                    total = total.toLong(),
+                    hasMore = end < total,
+                    limit = query.limit,
+                    offset = query.offset,
+                    serverTime = "2026-11-15T10:01:00Z",
+                ),
+            )
+        }
+
+        override suspend fun getDialog(dialogId: String) = AppResult.Failure(AppError.Unknown)
+
+        override suspend fun assign(dialogId: String) = AppResult.Failure(AppError.Unknown)
+
+        override suspend fun release(dialogId: String) = AppResult.Failure(AppError.Unknown)
+
+        override suspend fun releaseAll() = AppResult.Failure(AppError.Unknown)
+
+        override suspend fun blockClient(dialogId: String, reason: String) =
+            AppResult.Failure(AppError.Unknown)
+
+        override suspend fun unblockClient(dialogId: String) =
+            AppResult.Failure(AppError.Unknown)
+    }
 
     private class FakeOperatorApi(
         private val pages: MutableList<DialogsPageDto?>,
