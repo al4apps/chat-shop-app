@@ -6,6 +6,7 @@ import com.al4apps.chatshop.core.network.onSuccess
 import com.al4apps.chatshop.core.platform.deviceLabel
 import com.al4apps.chatshop.core.session.AccountDataIsolator
 import com.al4apps.chatshop.core.session.AuthTokens
+import com.al4apps.chatshop.core.session.LegalLinks
 import com.al4apps.chatshop.core.session.SessionManager
 import com.al4apps.chatshop.core.session.SessionTokenCoordinator
 import com.al4apps.chatshop.core.session.SessionUser
@@ -98,4 +99,13 @@ private fun MeDto.toSessionUser() = SessionUser(
     phone = phone,
     displayName = displayName,
     role = UserRole.fromWire(role) ?: UserRole.CLIENT,
+    ordersCount = ordersCount,
+    canDeleteAccount = canDeleteAccount,
+    legal = legal?.let {
+        LegalLinks(
+            privacyUrl = it.privacyUrl,
+            termsUrl = it.termsUrl,
+            deleteAccountUrl = it.deleteAccountUrl,
+        )
+    },
 )

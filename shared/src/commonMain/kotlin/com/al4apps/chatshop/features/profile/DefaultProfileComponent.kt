@@ -7,7 +7,6 @@ import com.al4apps.chatshop.core.session.SessionManager
 import com.al4apps.chatshop.core.ui.UiText
 import com.al4apps.chatshop.core.ui.toUiText
 import com.al4apps.chatshop.features.auth.domain.AuthInteractor
-import com.al4apps.chatshop.features.profile.model.ProfileExtras
 import com.al4apps.chatshop.features.profile.model.ProfileOverlay
 import com.al4apps.chatshop.features.profile.model.ProfileUiState
 import com.al4apps.chatshop.features.profile.model.ProfileVmState
@@ -23,7 +22,6 @@ class DefaultProfileComponent(
     componentContext: ComponentContext,
     private val sessionManager: SessionManager,
     private val authInteractor: AuthInteractor,
-    private val extras: ProfileExtras = ProfileExtras(),
     private val onBackClick: () -> Unit,
     private val onDeleteAccount: (() -> Unit)? = null,
     private val assembler: ProfileAssembler = ProfileAssembler(),
@@ -48,7 +46,7 @@ class DefaultProfileComponent(
         assembler.assemble(
             user = user,
             vmState = localVm,
-            extras = extras,
+            canDeleteAccount = user?.canDeleteAccount == true && onDeleteAccount != null,
             overlay = localFeedback.overlay,
             isSaving = localFeedback.isSaving,
             error = localFeedback.error,
@@ -59,7 +57,8 @@ class DefaultProfileComponent(
         initialValue = assembler.assemble(
             user = sessionManager.currentUser,
             vmState = vm.value,
-            extras = extras,
+            canDeleteAccount = sessionManager.currentUser?.canDeleteAccount == true &&
+                onDeleteAccount != null,
             overlay = null,
             isSaving = false,
             error = null,
@@ -116,7 +115,7 @@ class DefaultProfileComponent(
     }
 
     override fun onDeleteClick() {
-        if (!extras.canDeleteAccount) return
+        if (sessionManager.currentUser?.canDeleteAccount != true || onDeleteAccount == null) return
         feedback.value = feedback.value.copy(overlay = ProfileOverlay.ConfirmDelete)
     }
 

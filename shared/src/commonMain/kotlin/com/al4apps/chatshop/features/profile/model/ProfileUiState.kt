@@ -24,12 +24,3 @@ data class ProfileUiState(
     val isSaving: Boolean,
     val error: UiText?,
 )
-
-/** Дополнительные данные профиля, которых пока нет в контракте `/me`. */
-@Immutable
-data class ProfileExtras(
-    val ordersCount: Long? = null,
-    val privacyUrl: String? = null,
-    val termsUrl: String? = null,
-    val canDeleteAccount: Boolean = false,
-)

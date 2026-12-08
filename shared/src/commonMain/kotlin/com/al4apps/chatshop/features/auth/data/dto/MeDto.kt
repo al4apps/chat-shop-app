@@ -9,6 +9,9 @@ data class MeDto(
     val phone: String,
     val displayName: String? = null,
     val role: String,
+    val ordersCount: Long? = null,
+    val canDeleteAccount: Boolean = false,
+    val legal: LegalLinksDto? = null,
 )
 
 /** Тело `PATCH /me`; null или пустая строка стирают имя. */

@@ -47,7 +47,12 @@ class DefaultRootComponent(
     init {
         // Поллинг активен только на переднем плане. Флаг живёт в app-графе,
         // поэтому Home, перекрытый дочерним экраном, не теряет синхронизацию.
-        lifecycle.doOnResume { graph.setAppForeground(true) }
+        lifecycle.doOnResume {
+            graph.setAppForeground(true)
+            if (graph.sessionManager.isAuthorized) {
+                scope.launch { graph.authInteractor.refreshProfile() }
+            }
+        }
         lifecycle.doOnStop { graph.setAppForeground(false) }
 
         // Сессия умерла (невосстановимый 401) — возврат на авторизацию с любого экрана.

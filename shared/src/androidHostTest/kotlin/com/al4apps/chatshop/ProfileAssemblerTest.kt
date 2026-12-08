@@ -3,11 +3,11 @@ package com.al4apps.chatshop
 import chatshop.shared.generated.resources.Res
 import chatshop.shared.generated.resources.role_admin
 import chatshop.shared.generated.resources.role_client
+import com.al4apps.chatshop.core.session.LegalLinks
 import com.al4apps.chatshop.core.session.SessionUser
 import com.al4apps.chatshop.core.session.UserRole
 import com.al4apps.chatshop.core.ui.UiText
 import com.al4apps.chatshop.features.profile.ProfileAssembler
-import com.al4apps.chatshop.features.profile.model.ProfileExtras
 import com.al4apps.chatshop.features.profile.model.ProfileVmState
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -19,11 +19,11 @@ class ProfileAssemblerTest {
     private val assembler = ProfileAssembler()
 
     @Test
-    fun withoutServerExtrasSectionsAreHidden() {
+    fun withoutServerDataSectionsAreHidden() {
         val state = assembler.assemble(
             user = user(),
             vmState = ProfileVmState(),
-            extras = ProfileExtras(),
+            canDeleteAccount = false,
             overlay = null,
             isSaving = false,
             error = null,
@@ -38,16 +38,18 @@ class ProfileAssemblerTest {
     }
 
     @Test
-    fun serverExtrasFillOrdersDocumentsAndDeletion() {
+    fun serverDataFillsOrdersDocumentsAndDeletion() {
         val state = assembler.assemble(
-            user = user(),
-            vmState = ProfileVmState(),
-            extras = ProfileExtras(
+            user = user(
                 ordersCount = 12,
-                privacyUrl = "https://example.com/privacy",
-                termsUrl = "https://example.com/terms",
-                canDeleteAccount = true,
+                legal = LegalLinks(
+                    privacyUrl = "https://example.com/privacy",
+                    termsUrl = "https://example.com/terms",
+                    deleteAccountUrl = "https://example.com/delete-account",
+                ),
             ),
+            vmState = ProfileVmState(),
+            canDeleteAccount = true,
             overlay = null,
             isSaving = false,
             error = null,
@@ -64,7 +66,7 @@ class ProfileAssemblerTest {
         val state = assembler.assemble(
             user = user(),
             vmState = ProfileVmState(nameDraft = "Азиз"),
-            extras = ProfileExtras(),
+            canDeleteAccount = false,
             overlay = null,
             isSaving = false,
             error = null,
@@ -79,7 +81,7 @@ class ProfileAssemblerTest {
         val state = assembler.assemble(
             user = user(role = UserRole.ADMIN),
             vmState = ProfileVmState(),
-            extras = ProfileExtras(),
+            canDeleteAccount = false,
             overlay = null,
             isSaving = false,
             error = null,
@@ -88,10 +90,16 @@ class ProfileAssemblerTest {
         assertEquals(UiText(Res.string.role_admin), state.role)
     }
 
-    private fun user(role: UserRole = UserRole.CLIENT) = SessionUser(
+    private fun user(
+        role: UserRole = UserRole.CLIENT,
+        ordersCount: Long? = null,
+        legal: LegalLinks? = null,
+    ) = SessionUser(
         userId = "user-1",
         phone = "+992900000002",
         displayName = "Далер",
         role = role,
+        ordersCount = ordersCount,
+        legal = legal,
     )
 }
