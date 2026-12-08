@@ -23,6 +23,8 @@ sealed interface OperatorErrorKind {
 
     data object RateLimited : OperatorErrorKind
 
+    data object OwnDialog : OperatorErrorKind
+
     data object Network : OperatorErrorKind
 
     data object Unknown : OperatorErrorKind
@@ -46,6 +48,7 @@ object OperatorError {
         "query_too_short" -> OperatorErrorKind.QueryTooShort
         "reason_required", "reason_too_long" -> OperatorErrorKind.ReasonRequired
         "rate_limited" -> OperatorErrorKind.RateLimited
+        "cannot_assign_own_dialog" -> OperatorErrorKind.OwnDialog
         "permission_denied" -> OperatorErrorKind.PermissionDenied(actionToPermission(error.action))
         else -> when (error.status) {
             403 -> OperatorErrorKind.PermissionDenied(actionToPermission(error.action))

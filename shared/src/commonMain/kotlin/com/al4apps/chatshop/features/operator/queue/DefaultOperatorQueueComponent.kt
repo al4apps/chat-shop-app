@@ -6,6 +6,7 @@ import com.al4apps.chatshop.core.network.AppResult
 import com.al4apps.chatshop.core.ui.UiText
 import com.al4apps.chatshop.core.ui.toUiText
 import chatshop.shared.generated.resources.Res
+import chatshop.shared.generated.resources.operator_dialog_own
 import chatshop.shared.generated.resources.operator_dialog_taken
 import chatshop.shared.generated.resources.operator_limit_reached
 import com.al4apps.chatshop.features.chats.data.toDomainOrNull
@@ -164,6 +165,7 @@ class DefaultOperatorQueueComponent(
         when (OperatorError.classify(this)) {
             OperatorErrorKind.AlreadyAssigned -> UiText(Res.string.operator_dialog_taken)
             OperatorErrorKind.LimitReached -> UiText(Res.string.operator_limit_reached)
+            OperatorErrorKind.OwnDialog -> UiText(Res.string.operator_dialog_own)
             else -> this.toUiText()
         }
 

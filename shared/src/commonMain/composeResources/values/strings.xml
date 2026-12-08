@@ -245,4 +245,5 @@
     <string name="dialog_reopen_explanation">Если у вас вопрос по заказу — возобновите этот диалог, история сохранится. Для нового заказа создайте новый диалог.</string>
     <string name="dialog_reopen_action">Возобновить</string>
     <string name="order_event_reopened_title">Диалог возобновлён</string>
+    <string name="operator_dialog_own">Это ваш собственный диалог. Его нельзя взять в работу.</string>
 </resources>
