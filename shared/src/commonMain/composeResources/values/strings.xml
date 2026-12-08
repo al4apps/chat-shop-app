@@ -242,4 +242,7 @@
     <string name="delete_account_resend_in">Повторная отправка через %1$s с</string>
     <string name="delete_account_confirm_action">Удалить аккаунт</string>
     <string name="delete_account_wrong_code">Неверный код</string>
+    <string name="dialog_reopen_explanation">Если у вас вопрос по заказу — возобновите этот диалог, история сохранится. Для нового заказа создайте новый диалог.</string>
+    <string name="dialog_reopen_action">Возобновить</string>
+    <string name="order_event_reopened_title">Диалог возобновлён</string>
 </resources>

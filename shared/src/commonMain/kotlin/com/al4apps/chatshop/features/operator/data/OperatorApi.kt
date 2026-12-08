@@ -1,5 +1,6 @@
 package com.al4apps.chatshop.features.operator.data
 
+import com.al4apps.chatshop.core.network.AppError
 import com.al4apps.chatshop.core.network.AppResult
 import com.al4apps.chatshop.features.chats.data.dto.DialogDto
 import com.al4apps.chatshop.features.chats.data.dto.DialogsPageDto
@@ -28,4 +29,8 @@ interface OperatorApi {
 
     /** `POST /dialogs/{id}/client/unblock` — снять блокировку. */
     suspend fun unblockClient(dialogId: String): AppResult<DialogDto>
+
+    /** `POST /dialogs/{id}/reopen` — возобновление закрытого диалога. */
+    suspend fun reopenDialog(dialogId: String): AppResult<DialogDto> =
+        AppResult.Failure(AppError.Unknown)
 }

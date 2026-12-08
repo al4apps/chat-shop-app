@@ -83,6 +83,7 @@ class DialogAssembler(
             isSendEnabled = vmState.inputText.isNotBlank() && !isClosed,
             isInputBlocked = isClosed,
             isConfirmingReceipt = vmState.isConfirmingReceipt,
+            isReopening = vmState.isReopening,
             commandError = vmState.commandError,
             fullscreenImagePath = vmState.fullscreenImagePath,
             canRecord = canRecord && !isClosed,

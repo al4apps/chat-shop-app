@@ -11,6 +11,8 @@ data class DialogVmState(
     val fullscreenImagePath: String? = null,
     /** Команда ORDER_COMPLETED выполняется. */
     val isConfirmingReceipt: Boolean = false,
+    /** Выполняется возобновление закрытого диалога. */
+    val isReopening: Boolean = false,
     /** Текст ошибки команды; null — ошибки нет. */
     val commandError: UiText? = null,
     /** Сервер вернул 403: действие скрыто до переоткрытия экрана. */

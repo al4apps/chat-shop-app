@@ -187,6 +187,32 @@ class DefaultDialogComponent(
         }
     }
 
+    override fun onReopenClick() {
+        if (store.value.isReopening) return
+        store.update { it.copy(isReopening = true, commandError = null) }
+        scope.launch {
+            when (val result = chatsInteractor.reopenDialog(dialogId)) {
+                is AppResult.Success -> store.update { it.copy(isReopening = false) }
+
+                is AppResult.Failure -> {
+                    val error = result.error
+                    if (error is AppError.Api && error.code == "dialog_not_closed") {
+                        // Диалог уже открыт — перечитываем снапшот из списка.
+                        syncService.syncDialogsOnce()
+                        store.update { it.copy(isReopening = false) }
+                    } else {
+                        store.update {
+                            it.copy(
+                                isReopening = false,
+                                commandError = error.toUiText(),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     override fun onBackClick() {
         onBack()
     }

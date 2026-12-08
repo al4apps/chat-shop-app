@@ -90,4 +90,8 @@ class DefaultChatsApi(
             setBody(request)
         }
     }
+
+    override suspend fun reopenDialog(dialogId: String): AppResult<DialogDto> = apiCall {
+        client.post("dialogs/$dialogId/reopen")
+    }
 }

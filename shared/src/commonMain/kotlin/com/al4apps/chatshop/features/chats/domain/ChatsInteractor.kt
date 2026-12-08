@@ -42,4 +42,12 @@ interface ChatsInteractor {
      *   `403`/`409`/сети — без автоматического ретрая.
      */
     suspend fun confirmOrderReceived(dialogId: String): AppResult<Unit>
+
+    /**
+     * Возобновляет закрытый диалог (`POST /dialogs/{id}/reopen`).
+     *
+     * Поведение: ответ-снапшот сохраняется в БД; `409 dialog_not_closed` возвращается
+     * как ошибка, вызывающий перечитывает диалог.
+     */
+    suspend fun reopenDialog(dialogId: String): AppResult<Unit>
 }

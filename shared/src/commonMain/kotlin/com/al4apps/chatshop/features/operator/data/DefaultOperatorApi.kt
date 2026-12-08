@@ -49,4 +49,8 @@ class DefaultOperatorApi(
     override suspend fun unblockClient(dialogId: String): AppResult<DialogDto> = apiCall {
         client.post("dialogs/$dialogId/client/unblock")
     }
+
+    override suspend fun reopenDialog(dialogId: String): AppResult<DialogDto> = apiCall {
+        client.post("dialogs/$dialogId/reopen")
+    }
 }

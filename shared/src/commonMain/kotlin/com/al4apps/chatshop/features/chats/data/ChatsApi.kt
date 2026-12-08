@@ -1,5 +1,6 @@
 package com.al4apps.chatshop.features.chats.data
 
+import com.al4apps.chatshop.core.network.AppError
 import com.al4apps.chatshop.core.network.AppResult
 import com.al4apps.chatshop.features.chats.data.dto.DialogDto
 import com.al4apps.chatshop.features.chats.data.dto.MessageDto
@@ -56,4 +57,8 @@ interface ChatsApi {
         dialogId: String,
         request: OrderCommandRequest,
     ): AppResult<DialogDto>
+
+    /** `POST /dialogs/{id}/reopen` — возобновление закрытого диалога. */
+    suspend fun reopenDialog(dialogId: String): AppResult<DialogDto> =
+        AppResult.Failure(AppError.Unknown)
 }

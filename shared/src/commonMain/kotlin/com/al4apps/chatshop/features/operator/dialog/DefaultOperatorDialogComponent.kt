@@ -91,6 +91,38 @@ class DefaultOperatorDialogComponent(
         }
     }
 
+    override fun onReopenClick() {
+        if (local.value.isWorking) return
+        local.value = local.value.copy(isWorking = true, error = null)
+        scope.launch {
+            when (val result = deps.operatorApi.reopenDialog(dialogId)) {
+                is AppResult.Success -> {
+                    result.value.toDomainOrNull()?.let { dialog ->
+                        deps.dialogsRepository.upsertFromServer(listOf(dialog))
+                    }
+                    local.value = local.value.copy(isWorking = false)
+                }
+
+                is AppResult.Failure -> {
+                    if (result.error is AppError.Api && result.error.code == "dialog_not_closed") {
+                        val snapshot = deps.operatorApi.getDialog(dialogId)
+                        if (snapshot is AppResult.Success) {
+                            snapshot.value.toDomainOrNull()?.let { dialog ->
+                                deps.dialogsRepository.upsertFromServer(listOf(dialog))
+                            }
+                        }
+                        local.value = local.value.copy(isWorking = false)
+                    } else {
+                        local.value = local.value.copy(
+                            isWorking = false,
+                            error = result.error.toUiText(),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     override fun onBack() = onBackClick()
 
     override fun onClientClick() = onClientInfoClick()

@@ -17,6 +17,8 @@ data class DialogUiState(
     val isInputBlocked: Boolean,
     /** Команда подтверждения получения выполняется. */
     val isConfirmingReceipt: Boolean,
+    /** Выполняется возобновление закрытого диалога. */
+    val isReopening: Boolean,
     /** Ошибка команды подтверждения; null — ошибки нет. */
     val commandError: UiText?,
     /** Открытое на весь экран изображение; null — просмотр закрыт. */

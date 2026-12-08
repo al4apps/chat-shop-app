@@ -46,6 +46,9 @@ interface OperatorDialogComponent {
 
     fun onRelease()
 
+    /** Возобновить закрытый диалог. */
+    fun onReopenClick()
+
     fun onCloseDialog()
 
     fun onConfirmAction()

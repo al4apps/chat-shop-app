@@ -65,6 +65,17 @@ class TestChatsApi(
         ),
     )
 
+    override suspend fun reopenDialog(dialogId: String): AppResult<DialogDto> =
+        store.reopenDialog(dialogId)?.let { AppResult.Success(it) }
+            ?: AppResult.Failure(
+                AppError.Api(
+                    status = 409,
+                    title = "Conflict",
+                    detail = "Диалог уже открыт",
+                    code = "dialog_not_closed",
+                ),
+            )
+
     override suspend fun sendOrderCommand(
         dialogId: String,
         request: OrderCommandRequest,

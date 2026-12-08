@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -63,6 +64,10 @@ import chatshop.shared.generated.resources.order_processing_hint
 import com.al4apps.chatshop.core.design.icons.AppIcons
 import com.al4apps.chatshop.core.design.model.StatusBadgeTone
 import com.al4apps.chatshop.core.design.theme.AppTheme
+import chatshop.shared.generated.resources.order_event_reopened_title
+import chatshop.shared.generated.resources.dialog_reopen_explanation
+import chatshop.shared.generated.resources.dialog_reopen_action
+import com.al4apps.chatshop.core.design.widgets.AppPrimaryButton
 import com.al4apps.chatshop.core.design.widgets.AppComposerButton
 import com.al4apps.chatshop.core.design.widgets.AppIconButton
 import com.al4apps.chatshop.core.design.widgets.AppMessageComposer
@@ -142,7 +147,10 @@ fun DialogScreen(
                 )
             }
             if (uiState.isInputBlocked) {
-                ClosedFooter()
+                ClosedFooter(
+                    isReopening = uiState.isReopening,
+                    onReopenClick = component::onReopenClick,
+                )
             } else if (uiState.isRecording) {
                 AppRecordingBar(
                     seconds = uiState.recordingSeconds,
@@ -221,26 +229,28 @@ internal fun OrderSummaryStrip(
 }
 
 @Composable
-private fun ClosedFooter(modifier: Modifier = Modifier) {
-    Row(
+private fun ClosedFooter(
+    isReopening: Boolean,
+    onReopenClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .background(AppTheme.colors.surface)
             .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(
-            imageVector = AppIcons.Lock,
-            contentDescription = null,
-            tint = AppTheme.colors.textSecondary,
-            modifier = Modifier.size(18.dp),
-        )
         Text(
-            text = stringResource(Res.string.order_closed_footer),
+            text = stringResource(Res.string.dialog_reopen_explanation),
             style = AppTheme.typography.caption,
             color = AppTheme.colors.textSecondary,
-            modifier = Modifier.padding(start = 8.dp),
+        )
+        Spacer(modifier = Modifier.size(12.dp))
+        AppPrimaryButton(
+            text = stringResource(Res.string.dialog_reopen_action),
+            onClick = onReopenClick,
+            enabled = !isReopening,
         )
     }
 }
@@ -461,6 +471,14 @@ private fun SystemMessage(
             title = stringResource(Res.string.order_event_closed_title),
             subtitle = item.text.ifBlank { stringResource(Res.string.order_closed_footer) },
             tone = StatusBadgeTone.NEUTRAL,
+            modifier = modifier,
+        )
+
+        item.eventType == "DIALOG_REOPENED" -> SystemEventCard(
+            icon = AppIcons.Autorenew,
+            title = stringResource(Res.string.order_event_reopened_title),
+            subtitle = item.text,
+            tone = StatusBadgeTone.ACCENT,
             modifier = modifier,
         )
 

@@ -34,6 +34,20 @@ class DefaultChatsInteractor(
             }
         }
 
+    override suspend fun reopenDialog(dialogId: String): AppResult<Unit> =
+        when (val result = chatsApi.reopenDialog(dialogId)) {
+            is AppResult.Failure -> result
+            is AppResult.Success -> {
+                val dialog = result.value.toDomainOrNull()
+                if (dialog == null) {
+                    AppResult.Failure(AppError.Unknown)
+                } else {
+                    dialogsRepository.upsertFromServer(listOf(dialog))
+                    AppResult.Success(Unit)
+                }
+            }
+        }
+
     override suspend fun confirmOrderReceived(dialogId: String): AppResult<Unit> =
         when (
             val result = chatsApi.sendOrderCommand(

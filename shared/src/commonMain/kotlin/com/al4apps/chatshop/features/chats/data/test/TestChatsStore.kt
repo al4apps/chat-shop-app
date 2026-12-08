@@ -152,6 +152,26 @@ class TestChatsStore {
      * и обновляет проекцию заказа. Иначе возвращает null (тестовая реализация
      * маппит это в `409`).
      */
+    /** Возобновляет закрытый диалог; null — диалог не найден или уже открыт. */
+    suspend fun reopenDialog(dialogId: String): DialogDto? = mutex.withLock {
+        ensureSeeded()
+        val index = dialogs.indexOfFirst { it.id == dialogId }
+        if (index < 0) return null
+        val dialog = dialogs[index]
+        if (dialog.status != "CLOSED") return null
+
+        val reopened = dialog.copy(
+            status = if (dialog.orderStatus in setOf("CREATED", "PAID", "PROCESSING")) {
+                "ACTIVE"
+            } else {
+                "ASSIGNED"
+            },
+            closedAt = null,
+        )
+        dialogs[index] = reopened
+        reopened
+    }
+
     suspend fun completeOrder(dialogId: String): DialogDto? = mutex.withLock {
         ensureSeeded()
         val index = dialogs.indexOfFirst { it.id == dialogId }

@@ -41,5 +41,8 @@ interface DialogComponent {
     /** Подтвердить получение заказа командой ORDER_COMPLETED. */
     fun onConfirmReceipt()
 
+    /** Возобновить закрытый диалог. */
+    fun onReopenClick()
+
     fun onBackClick()
 }

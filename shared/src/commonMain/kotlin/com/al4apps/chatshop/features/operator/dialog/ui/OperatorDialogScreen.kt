@@ -32,6 +32,8 @@ import chatshop.shared.generated.resources.operator_chat_title
 import chatshop.shared.generated.resources.operator_client_blocked
 import chatshop.shared.generated.resources.operator_client_blocked_reason
 import chatshop.shared.generated.resources.operator_confirm
+import chatshop.shared.generated.resources.dialog_reopen_action
+import chatshop.shared.generated.resources.dialog_reopen_explanation
 import chatshop.shared.generated.resources.operator_confirm_close
 import chatshop.shared.generated.resources.operator_confirm_order_cancel
 import chatshop.shared.generated.resources.operator_confirm_order_complete
@@ -39,12 +41,12 @@ import chatshop.shared.generated.resources.operator_confirm_order_paid
 import chatshop.shared.generated.resources.operator_confirm_order_processing
 import chatshop.shared.generated.resources.operator_confirm_release
 import chatshop.shared.generated.resources.operator_confirm_title
-import chatshop.shared.generated.resources.operator_dialog_closed
 import chatshop.shared.generated.resources.operator_show_earlier
 import chatshop.shared.generated.resources.operator_waiting_answer
 import com.al4apps.chatshop.core.design.icons.AppIcons
 import com.al4apps.chatshop.core.design.theme.AppTheme
 import com.al4apps.chatshop.core.design.widgets.AppConfirmDialog
+import com.al4apps.chatshop.core.design.widgets.AppPrimaryButton
 import com.al4apps.chatshop.core.design.widgets.AppTopBar
 import com.al4apps.chatshop.core.design.widgets.ImageViewer
 import com.al4apps.chatshop.core.permissions.rememberRecordAudioPermission
@@ -215,15 +217,25 @@ fun OperatorDialogScreen(
             }
 
             if (feed.isInputBlocked || state.isClosed) {
-                Text(
-                    text = stringResource(Res.string.operator_dialog_closed),
-                    style = AppTheme.typography.caption,
-                    color = AppTheme.colors.textSecondary,
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(AppTheme.colors.surface)
                         .padding(16.dp),
-                )
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = stringResource(Res.string.dialog_reopen_explanation),
+                        style = AppTheme.typography.caption,
+                        color = AppTheme.colors.textSecondary,
+                    )
+                    AppPrimaryButton(
+                        text = stringResource(Res.string.dialog_reopen_action),
+                        onClick = component::onReopenClick,
+                        enabled = !state.isWorking,
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                }
             } else {
                 OperatorComposer(
                     text = feed.inputText,
