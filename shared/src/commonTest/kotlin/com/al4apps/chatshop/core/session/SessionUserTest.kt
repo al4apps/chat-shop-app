@@ -32,7 +32,7 @@ class SessionUserTest {
 
     @Test
     fun profileIsUpdatedInSession() {
-        val manager = SessionManager(InMemoryTokenStorage())
+        val manager = SessionManager(hasTokens = { false })
         val operator = SessionUser("1", "+992900000000", "Али", UserRole.OPERATOR)
 
         manager.onAuthorized(operator)

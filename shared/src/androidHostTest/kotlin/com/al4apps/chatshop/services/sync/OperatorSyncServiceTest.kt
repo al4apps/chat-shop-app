@@ -42,7 +42,7 @@ class OperatorSyncServiceTest {
             syncApi = FakeSyncApi(),
             messagesRepository = messages,
             dialogsRepository = dialogs,
-            sessionManager = SessionManager(InMemoryTokenStorage()),
+            sessionManager = SessionManager(hasTokens = { false }),
             appForeground = MutableStateFlow(true),
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
         )
@@ -62,7 +62,7 @@ class OperatorSyncServiceTest {
             syncApi = FakeSyncApi(),
             messagesRepository = messages,
             dialogsRepository = dialogs,
-            sessionManager = SessionManager(InMemoryTokenStorage()),
+            sessionManager = SessionManager(hasTokens = { false }),
             appForeground = MutableStateFlow(true),
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
         )
@@ -77,7 +77,7 @@ class OperatorSyncServiceTest {
     fun activeListChangesPollingRate() = runBlocking {
         val api = CountingOperatorApi()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        val session = SessionManager(InMemoryTokenStorage()).apply { onAuthorized() }
+        val session = SessionManager(hasTokens = { false }).apply { onAuthorized() }
         val stores = OperatorDialogsStores(api, scope)
         val service = OperatorSyncService(
             stores = stores,
@@ -117,7 +117,7 @@ class OperatorSyncServiceTest {
             syncApi = FakeSyncApi(),
             messagesRepository = RecordingMessagesRepository(),
             dialogsRepository = RecordingDialogsRepository(),
-            sessionManager = SessionManager(InMemoryTokenStorage()),
+            sessionManager = SessionManager(hasTokens = { false }),
             appForeground = MutableStateFlow(false),
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
         )

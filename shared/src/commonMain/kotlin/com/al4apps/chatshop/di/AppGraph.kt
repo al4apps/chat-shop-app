@@ -1,11 +1,13 @@
 package com.al4apps.chatshop.di
 
 import com.al4apps.chatshop.db.ChatShopDatabase
+import com.al4apps.chatshop.core.db.LocalChatDataCleaner
 import com.al4apps.chatshop.core.network.ApiConfig
 import com.al4apps.chatshop.core.network.HttpClientFactory
+import com.al4apps.chatshop.core.session.AccountDataIsolator
 import com.al4apps.chatshop.core.session.KSafeTokenStorage
 import com.al4apps.chatshop.core.session.SessionManager
-import com.al4apps.chatshop.core.session.TokenStorage
+import com.al4apps.chatshop.core.session.SessionTokenCoordinator
 import com.al4apps.chatshop.core.settings.AppPreferences
 import com.al4apps.chatshop.core.settings.KSafeAppPreferences
 import com.al4apps.chatshop.features.auth.data.AuthApi
@@ -39,6 +41,8 @@ import com.al4apps.chatshop.services.sync.SyncApi
 import com.al4apps.chatshop.services.sync.test.TestSyncApi
 import com.al4apps.chatshop.services.testmode.TestDataInitializer
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.auth.authProvider
+import io.ktor.client.plugins.auth.providers.BearerAuthProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -78,9 +82,19 @@ class AppGraph(
         }
     }
 
-    val tokenStorage: TokenStorage by lazy { KSafeTokenStorage(ksafe = platform.vault) }
+    /** Сбрасывает кэш Bearer-токена в HTTP-клиенте; заполняется после создания клиента. */
+    private var clearHttpAuthCache: (() -> Unit)? = null
 
-    val sessionManager: SessionManager by lazy { SessionManager(tokenStorage = tokenStorage) }
+    val tokens: SessionTokenCoordinator by lazy {
+        SessionTokenCoordinator(
+            storage = KSafeTokenStorage(ksafe = platform.vault),
+            onTokensChanged = { clearHttpAuthCache?.invoke() },
+        )
+    }
+
+    val sessionManager: SessionManager by lazy {
+        SessionManager(hasTokens = { tokens.readInitial() != null })
+    }
 
     val appPreferences: AppPreferences by lazy { KSafeAppPreferences(prefs = platform.prefs) }
 
@@ -93,9 +107,11 @@ class AppGraph(
             engine = platform.httpEngine,
             config = apiConfig,
             json = json,
-            tokenStorage = tokenStorage,
+            tokens = tokens,
             sessionManager = sessionManager,
-        ).create()
+        ).create().also { client ->
+            clearHttpAuthCache = { client.authProvider<BearerAuthProvider>()?.clearToken() }
+        }
     }
 
     /** Клиент без Authorization — для presigned-файлов. */
@@ -136,11 +152,19 @@ class AppGraph(
 
     val filesRepository: FilesRepository by lazy { DefaultFilesRepository(db = database) }
 
+    val accountDataIsolator: AccountDataIsolator by lazy {
+        AccountDataIsolator(
+            preferences = appPreferences,
+            cleaner = LocalChatDataCleaner(db = database),
+        )
+    }
+
     val authInteractor: AuthInteractor by lazy {
         DefaultAuthInteractor(
             authApi = authApi,
-            tokenStorage = tokenStorage,
+            tokens = tokens,
             sessionManager = sessionManager,
+            accountDataIsolator = accountDataIsolator,
         )
     }
 

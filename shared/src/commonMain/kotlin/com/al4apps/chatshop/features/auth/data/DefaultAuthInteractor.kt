@@ -1,14 +1,14 @@
 package com.al4apps.chatshop.features.auth.data
 
 import com.al4apps.chatshop.core.network.AppResult
-import com.al4apps.chatshop.core.network.dto.TokenPairResponse
 import com.al4apps.chatshop.core.network.map
 import com.al4apps.chatshop.core.network.onSuccess
 import com.al4apps.chatshop.core.platform.deviceLabel
+import com.al4apps.chatshop.core.session.AccountDataIsolator
 import com.al4apps.chatshop.core.session.AuthTokens
 import com.al4apps.chatshop.core.session.SessionManager
+import com.al4apps.chatshop.core.session.SessionTokenCoordinator
 import com.al4apps.chatshop.core.session.SessionUser
-import com.al4apps.chatshop.core.session.TokenStorage
 import com.al4apps.chatshop.core.session.UserRole
 import com.al4apps.chatshop.features.auth.data.dto.LogoutRequest
 import com.al4apps.chatshop.features.auth.data.dto.MeDto
@@ -19,8 +19,9 @@ import com.al4apps.chatshop.features.auth.domain.AuthInteractor
 
 class DefaultAuthInteractor(
     private val authApi: AuthApi,
-    private val tokenStorage: TokenStorage,
+    private val tokens: SessionTokenCoordinator,
     private val sessionManager: SessionManager,
+    private val accountDataIsolator: AccountDataIsolator,
 ) : AuthInteractor {
 
     override suspend fun requestCode(phone: String): AppResult<Unit> =
@@ -39,7 +40,7 @@ class DefaultAuthInteractor(
             is AppResult.Failure -> AppResult.Failure(result.error)
             is AppResult.Success -> {
                 val pair = result.value
-                tokenStorage.save(
+                tokens.save(
                     AuthTokens(
                         accessToken = pair.accessToken,
                         refreshToken = pair.refreshToken,
@@ -54,21 +55,27 @@ class DefaultAuthInteractor(
                         role = UserRole.fromWire(pair.role) ?: UserRole.CLIENT,
                     ),
                 )
-                authApi.me().onSuccess { me ->
-                    sessionManager.onProfileUpdated(me.toSessionUser())
+                val me = authApi.me()
+                if (me is AppResult.Success) {
+                    accountDataIsolator.onProfile(me.value.userId)
+                    sessionManager.onProfileUpdated(me.value.toSessionUser())
                 }
                 AppResult.Success(Unit)
             }
         }
     }
 
-    override suspend fun refreshProfile(): AppResult<Unit> =
-        authApi.me().onSuccess { me ->
-            sessionManager.onProfileUpdated(me.toSessionUser())
+    override suspend fun refreshProfile(): AppResult<Unit> {
+        val result = authApi.me()
+        if (result is AppResult.Success) {
+            accountDataIsolator.onProfile(result.value.userId)
+            sessionManager.onProfileUpdated(result.value.toSessionUser())
             if (!sessionManager.isAuthorized) {
-                sessionManager.onAuthorized(me.toSessionUser())
+                sessionManager.onAuthorized(result.value.toSessionUser())
             }
-        }.map { }
+        }
+        return result.map { }
+    }
 
     override suspend fun updateDisplayName(displayName: String?): AppResult<Unit> =
         authApi.updateProfile(
@@ -78,11 +85,10 @@ class DefaultAuthInteractor(
         }.map { }
 
     override suspend fun logout() {
-        tokenStorage.read()?.let { tokens ->
-            // Ответ сервера не важен: локальная сессия чистится в любом случае.
-            authApi.logout(LogoutRequest(refreshToken = tokens.refreshToken))
+        tokens.logout { refreshToken ->
+            // Ответ сервера не важен: локальная сессия уже очищена координатором.
+            authApi.logout(LogoutRequest(refreshToken = refreshToken))
         }
-        tokenStorage.clear()
         sessionManager.onLoggedOut()
     }
 }

@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * - выход пользователя — [onLoggedOut].
  */
 class SessionManager(
-    private val tokenStorage: TokenStorage,
+    private val hasTokens: () -> Boolean = { false },
 ) {
 
     private val mutableState = MutableStateFlow(initialState())
@@ -41,9 +41,11 @@ class SessionManager(
         mutableUser.value = user
     }
 
-    /** Сессия умерла (refresh невозможен): чистит токены и переводит в Unauthorized. */
-    suspend fun onSessionExpired() {
-        tokenStorage.clear()
+    /**
+     * Сессия умерла (refresh отклонён). Токены к этому моменту уже очищены
+     * [SessionTokenCoordinator]; здесь меняется только состояние.
+     */
+    fun onSessionExpired() {
         mutableUser.value = null
         mutableState.value = SessionState.Unauthorized
     }
@@ -54,7 +56,7 @@ class SessionManager(
         mutableState.value = SessionState.Unauthorized
     }
 
-    private fun initialState(): SessionState = if (tokenStorage.readInitial() != null) {
+    private fun initialState(): SessionState = if (hasTokens()) {
         SessionState.Authorized
     } else {
         SessionState.Unauthorized

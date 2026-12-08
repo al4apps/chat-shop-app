@@ -20,7 +20,7 @@ internal class OutboxTestHarness(
 ) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val sessionManager = SessionManager(FakeTokenStorage()).apply { onAuthorized() }
+    private val sessionManager = SessionManager(hasTokens = { false }).apply { onAuthorized() }
 
     @Suppress("unused")
     private val service = OutboxService(
