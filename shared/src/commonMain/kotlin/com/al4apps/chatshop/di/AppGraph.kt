@@ -10,6 +10,11 @@ import com.al4apps.chatshop.core.session.SessionManager
 import com.al4apps.chatshop.core.session.SessionTokenCoordinator
 import com.al4apps.chatshop.core.settings.AppPreferences
 import com.al4apps.chatshop.core.settings.KSafeAppPreferences
+import com.al4apps.chatshop.features.account.data.AccountApi
+import com.al4apps.chatshop.features.account.data.DefaultAccountApi
+import com.al4apps.chatshop.features.account.data.DefaultAccountInteractor
+import com.al4apps.chatshop.features.account.data.TestAccountApi
+import com.al4apps.chatshop.features.account.domain.AccountInteractor
 import com.al4apps.chatshop.features.auth.data.AuthApi
 import com.al4apps.chatshop.features.auth.data.DefaultAuthApi
 import com.al4apps.chatshop.features.auth.data.DefaultAuthInteractor
@@ -152,10 +157,25 @@ class AppGraph(
 
     val filesRepository: FilesRepository by lazy { DefaultFilesRepository(db = database) }
 
+    val userDataCleaner by lazy { LocalChatDataCleaner(db = database) }
+
     val accountDataIsolator: AccountDataIsolator by lazy {
         AccountDataIsolator(
             preferences = appPreferences,
-            cleaner = LocalChatDataCleaner(db = database),
+            cleaner = userDataCleaner,
+        )
+    }
+
+    val accountApi: AccountApi by lazy {
+        if (appConfig.testMode) TestAccountApi() else DefaultAccountApi(client = httpClient)
+    }
+
+    val accountInteractor: AccountInteractor by lazy {
+        DefaultAccountInteractor(
+            api = accountApi,
+            dataCleaner = userDataCleaner,
+            tokens = tokens,
+            sessionManager = sessionManager,
         )
     }
 

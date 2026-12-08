@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.al4apps.chatshop.core.design.theme.AppTheme
+import com.al4apps.chatshop.features.account.delete.ui.DeleteAccountScreen
 import com.al4apps.chatshop.features.chats.dialog.ui.DialogScreen
 import com.al4apps.chatshop.features.chats.firstorder.ui.FirstOrderScreen
 import com.al4apps.chatshop.features.chats.list.ui.ChatListScreen
@@ -32,6 +33,7 @@ fun HomeContent(
                 is HomeComponent.Child.FirstOrder -> FirstOrderScreen(instance.component)
                 is HomeComponent.Child.Dialog -> DialogScreen(instance.component)
                 is HomeComponent.Child.Profile -> ProfileScreen(instance.component)
+                is HomeComponent.Child.DeleteAccount -> DeleteAccountScreen(instance.component)
             }
         }
     }

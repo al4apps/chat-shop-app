@@ -234,4 +234,12 @@
     <string name="chat_date_yesterday">Вчера</string>
     <string name="operator_admin_promote">Назначить оператором</string>
     <string name="operator_admin_promoted">Пользователь назначен оператором</string>
+    <string name="delete_account_title">Удаление аккаунта</string>
+    <string name="delete_account_explanation">Аккаунт будет удалён: переписка и файлы удаляются с сервера. В течение 30 дней аккаунт можно восстановить, войдя тем же номером. После этого данные удаляются окончательно.</string>
+    <string name="delete_account_code_subtitle">Отправили код на %1$s</string>
+    <string name="delete_account_code_placeholder">Код</string>
+    <string name="delete_account_resend">Отправить код ещё раз</string>
+    <string name="delete_account_resend_in">Повторная отправка через %1$s с</string>
+    <string name="delete_account_confirm_action">Удалить аккаунт</string>
+    <string name="delete_account_wrong_code">Неверный код</string>
 </resources>

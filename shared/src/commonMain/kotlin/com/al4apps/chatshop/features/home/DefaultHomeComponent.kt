@@ -3,6 +3,7 @@ package com.al4apps.chatshop.features.home
 import com.al4apps.chatshop.core.arch.CoroutineFeature
 import com.al4apps.chatshop.di.AppGraph
 import com.al4apps.chatshop.di.PlatformDeps
+import com.al4apps.chatshop.features.account.delete.DefaultDeleteAccountComponent
 import com.al4apps.chatshop.features.chats.dialog.DefaultDialogComponent
 import com.al4apps.chatshop.features.chats.firstorder.DefaultFirstOrderComponent
 import com.al4apps.chatshop.features.chats.list.DefaultChatListComponent
@@ -112,6 +113,16 @@ class DefaultHomeComponent(
                 sessionManager = appGraph.sessionManager,
                 authInteractor = appGraph.authInteractor,
                 onBackClick = navigation::pop,
+                onDeleteAccount = { navigation.pushNew(Config.DeleteAccount) },
+            ),
+        )
+
+        Config.DeleteAccount -> HomeComponent.Child.DeleteAccount(
+            DefaultDeleteAccountComponent(
+                componentContext = context,
+                sessionManager = appGraph.sessionManager,
+                accountInteractor = appGraph.accountInteractor,
+                onBack = navigation::pop,
             ),
         )
 
@@ -151,5 +162,8 @@ class DefaultHomeComponent(
 
         @Serializable
         data object Profile : Config
+
+        @Serializable
+        data object DeleteAccount : Config
     }
 }

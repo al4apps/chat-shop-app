@@ -2,6 +2,7 @@ package com.al4apps.chatshop.features.home
 
 import com.al4apps.chatshop.features.chats.dialog.DialogComponent
 import com.al4apps.chatshop.features.chats.firstorder.FirstOrderComponent
+import com.al4apps.chatshop.features.account.delete.DeleteAccountComponent
 import com.al4apps.chatshop.features.chats.list.ChatListComponent
 import com.al4apps.chatshop.features.profile.ProfileComponent
 import com.arkivanov.decompose.router.stack.ChildStack
@@ -26,5 +27,7 @@ interface HomeComponent {
         class Dialog(val component: DialogComponent) : Child
 
         class Profile(val component: ProfileComponent) : Child
+
+        class DeleteAccount(val component: DeleteAccountComponent) : Child
     }
 }
