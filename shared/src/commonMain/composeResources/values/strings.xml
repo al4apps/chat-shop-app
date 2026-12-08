@@ -176,8 +176,8 @@
     <string name="operator_dialog_taken">Диалог уже взяли</string>
     <string name="operator_limit_reached">Закройте один из диалогов, чтобы взять новый</string>
     <string name="operator_filters_title">Фильтры очереди</string>
-    <string name="operator_filter_blocked">Показывать заблокированных</string>
-    <string name="operator_filter_blocked_hint">Клиенты с блокировкой останутся в списке</string>
+    <string name="operator_filter_blocked">Скрыть заблокированных</string>
+    <string name="operator_filter_blocked_hint">Заблокированные клиенты исчезнут из списка</string>
     <string name="operator_filter_reset">Сбросить</string>
     <string name="operator_filter_apply">Применить</string>
     <string name="operator_mine_active">В работе</string>

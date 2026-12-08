@@ -34,9 +34,9 @@ class QueueAssembler {
         error = list.error?.toUiText(),
         actionError = actionError,
         searchQuery = vmState.searchQuery,
-        showBlocked = vmState.showBlocked,
+        hideBlocked = vmState.hideBlocked,
         isFilterSheetVisible = vmState.isFilterSheetVisible,
-        draftShowBlocked = vmState.draftShowBlocked,
+        draftHideBlocked = vmState.draftHideBlocked,
     )
 
     private fun Dialog.toCard(serverTimeMillis: Long?): OperatorDialogCardUi {

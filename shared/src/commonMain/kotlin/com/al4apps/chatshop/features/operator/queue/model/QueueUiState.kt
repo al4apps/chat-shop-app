@@ -16,7 +16,7 @@ data class QueueUiState(
     val error: UiText?,
     val actionError: UiText?,
     val searchQuery: String,
-    val showBlocked: Boolean,
+    val hideBlocked: Boolean,
     val isFilterSheetVisible: Boolean,
-    val draftShowBlocked: Boolean,
+    val draftHideBlocked: Boolean,
 )

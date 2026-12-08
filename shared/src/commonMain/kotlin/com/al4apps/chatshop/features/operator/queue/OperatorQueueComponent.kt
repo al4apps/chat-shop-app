@@ -12,7 +12,7 @@ interface OperatorQueueComponent {
 
     fun onFilterClick()
 
-    fun onFilterDraftChange(showBlocked: Boolean)
+    fun onFilterDraftChange(hideBlocked: Boolean)
 
     fun onFilterApply()
 

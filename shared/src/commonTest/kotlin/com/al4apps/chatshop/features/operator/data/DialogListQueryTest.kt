@@ -20,7 +20,7 @@ class DialogListQueryTest {
     @Test
     fun activeQuerySendsStatusCsvAndFilters() {
         val params = DialogListQuery.active()
-            .copy(blocked = true, query = "992")
+            .copy(hideBlocked = true, query = "992")
             .toQueryParameters()
 
         assertEquals("scope" to "assigned", params.first())
@@ -32,7 +32,7 @@ class DialogListQueryTest {
             ).joinToString(",") { it.wire },
             params.first { it.first == "status" },
         )
-        assertEquals("blocked" to "true", params.first { it.first == "blocked" })
+        assertEquals("hideBlocked" to "true", params.first { it.first == "hideBlocked" })
         assertEquals("query" to "992", params.first { it.first == "query" })
     }
 
@@ -41,6 +41,22 @@ class DialogListQueryTest {
         val params = DialogListQuery.history().toQueryParameters()
 
         assertEquals("status" to "CLOSED", params.first { it.first == "status" })
+    }
+
+    @Test
+    fun hideBlockedFalseIsNotSent() {
+        val params = DialogListQuery.queue().copy(hideBlocked = false).toQueryParameters()
+
+        assertFalse(params.any { it.first == "hideBlocked" })
+        assertFalse(params.any { it.first == "blocked" })
+    }
+
+    @Test
+    fun hideBlockedIsAbsentByDefault() {
+        val params = DialogListQuery.queue().toQueryParameters()
+
+        assertFalse(params.any { it.first == "hideBlocked" })
+        assertFalse(params.any { it.first == "blocked" })
     }
 
     @Test

@@ -25,7 +25,7 @@ import org.jetbrains.compose.resources.stringResource
 /** Модальный лист фильтров очереди. */
 @Composable
 fun QueueFiltersSheet(
-    showBlocked: Boolean,
+    hideBlocked: Boolean,
     onDraftChange: (Boolean) -> Unit,
     onApply: () -> Unit,
     onReset: () -> Unit,
@@ -40,7 +40,7 @@ fun QueueFiltersSheet(
         AppSwitchRow(
             title = stringResource(Res.string.operator_filter_blocked),
             subtitle = stringResource(Res.string.operator_filter_blocked_hint),
-            checked = showBlocked,
+            checked = hideBlocked,
             onCheckedChange = onDraftChange,
         )
         Row(

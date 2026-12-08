@@ -50,8 +50,8 @@ class DefaultOperatorQueueComponent(
             val query = store.state.value.query
             QueueVmState(
                 searchQuery = query?.query.orEmpty(),
-                showBlocked = query?.blocked == true,
-                draftShowBlocked = query?.blocked == true,
+                hideBlocked = query?.hideBlocked == true,
+                draftHideBlocked = query?.hideBlocked == true,
             )
         },
     )
@@ -93,20 +93,20 @@ class DefaultOperatorQueueComponent(
     }
 
     override fun onFilterClick() {
-        vm.update { it.copy(isFilterSheetVisible = true, draftShowBlocked = it.showBlocked) }
+        vm.update { it.copy(isFilterSheetVisible = true, draftHideBlocked = it.hideBlocked) }
     }
 
-    override fun onFilterDraftChange(showBlocked: Boolean) {
-        vm.update { it.copy(draftShowBlocked = showBlocked) }
+    override fun onFilterDraftChange(hideBlocked: Boolean) {
+        vm.update { it.copy(draftHideBlocked = hideBlocked) }
     }
 
     override fun onFilterApply() {
-        vm.update { it.copy(showBlocked = it.draftShowBlocked, isFilterSheetVisible = false) }
+        vm.update { it.copy(hideBlocked = it.draftHideBlocked, isFilterSheetVisible = false) }
         reload()
     }
 
     override fun onFilterReset() {
-        vm.update { it.copy(showBlocked = false, draftShowBlocked = false, isFilterSheetVisible = false) }
+        vm.update { it.copy(hideBlocked = false, draftHideBlocked = false, isFilterSheetVisible = false) }
         reload()
     }
 
@@ -155,7 +155,7 @@ class DefaultOperatorQueueComponent(
     private fun currentQuery(): DialogListQuery {
         val local = vm.value
         return DialogListQuery.queue().copy(
-            blocked = local.showBlocked.takeIf { it },
+            hideBlocked = local.hideBlocked.takeIf { it },
             query = local.searchQuery.takeIf { it.length >= MIN_QUERY_LENGTH },
         )
     }

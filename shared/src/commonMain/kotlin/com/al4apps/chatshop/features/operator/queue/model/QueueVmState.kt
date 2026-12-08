@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class QueueVmState(
     val searchQuery: String = "",
-    val showBlocked: Boolean = false,
+    val hideBlocked: Boolean = false,
     val isFilterSheetVisible: Boolean = false,
-    val draftShowBlocked: Boolean = false,
+    val draftHideBlocked: Boolean = false,
 )

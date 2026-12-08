@@ -67,14 +67,14 @@ class OperatorDialogsStoreTest {
     fun refreshUsesCurrentQuery() {
         val api = RespondingApi { query -> page(query, ids = listOf("1"), total = 1, hasMore = false) }
         val store = OperatorDialogsStore(api, CoroutineScope(Dispatchers.Unconfined))
-        val query = DialogListQuery.queue().copy(query = "910", blocked = true)
+        val query = DialogListQuery.queue().copy(query = "910", hideBlocked = true)
 
         store.load(query)
         store.refresh()
 
         val request = api.requests.last()
         assertEquals("910", request.query)
-        assertEquals(true, request.blocked)
+        assertEquals(true, request.hideBlocked)
         assertEquals(DialogListQuery.LIST_LIMIT, request.limit)
         assertEquals(0L, request.offset)
     }

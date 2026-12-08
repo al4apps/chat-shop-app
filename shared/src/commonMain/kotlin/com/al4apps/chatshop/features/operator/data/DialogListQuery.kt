@@ -5,12 +5,12 @@ import com.al4apps.chatshop.features.chats.domain.model.DialogStatus
 /**
  * Параметры серверного списка диалогов оператора.
  *
- * `status` — CSV-фильтр; `blocked` и `query` допустимы только для queue/assigned.
+ * `status` — CSV-фильтр; `hideBlocked` и `query` допустимы только для queue/assigned.
  */
 data class DialogListQuery(
     val scope: DialogScope,
     val statuses: List<DialogStatus> = emptyList(),
-    val blocked: Boolean? = null,
+    val hideBlocked: Boolean? = null,
     val query: String? = null,
     val limit: Int = DEFAULT_LIMIT,
     val offset: Long = 0,
@@ -21,7 +21,7 @@ data class DialogListQuery(
         if (statuses.isNotEmpty()) {
             add("status" to statuses.joinToString(",") { it.wire })
         }
-        blocked?.let { add("blocked" to it.toString()) }
+        hideBlocked?.takeIf { it }?.let { add("hideBlocked" to "true") }
         query?.takeIf { it.isNotBlank() }?.let { add("query" to it) }
         add("limit" to limit.toString())
         add("offset" to offset.toString())

@@ -50,7 +50,7 @@ fun QueueScreen(
 
     if (state.isFilterSheetVisible) {
         QueueFiltersSheet(
-            showBlocked = state.draftShowBlocked,
+            hideBlocked = state.draftHideBlocked,
             onDraftChange = component::onFilterDraftChange,
             onApply = component::onFilterApply,
             onReset = component::onFilterReset,
@@ -69,7 +69,7 @@ fun QueueScreen(
             trailing = {
                 AppFilterButton(
                     onClick = component::onFilterClick,
-                    active = state.showBlocked,
+                    active = state.hideBlocked,
                 )
             },
         )
